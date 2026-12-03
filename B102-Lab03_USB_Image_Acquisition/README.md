@@ -153,7 +153,7 @@ try {
 
 8. REPOSITORY CONTENTS
 ----------------------
-README.md     Markdown report with screenshots (renders on GitHub)
+README.md     Markdown report with screenshots
 README.txt 
 
 
