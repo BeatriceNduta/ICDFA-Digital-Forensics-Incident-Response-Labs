@@ -66,7 +66,7 @@ This lab is a walkthrough of creating a text file on a **JetFlash Transcend 4GB*
 
 I opened FTK Imager, clicked **Help** on the toolbar and selected **About FTK Imager**. The version is **Exterro FTK Imager 8.3.1.6**.
 
-![Figure 1: FTK Imager version](screenshots/fig01_ftk_imager_version.png)
+<img width="417" height="337" alt="Fig 1 FTK imager version" src="https://github.com/user-attachments/assets/46e21096-0cc3-4e8a-90f7-282233c72348" />
 
 *Figure 1: FTK Imager version.*
 
@@ -74,7 +74,7 @@ I opened FTK Imager, clicked **Help** on the toolbar and selected **About FTK Im
 
 I opened a new file in Notepad++, wrote a short message about myself and saved it on the USB drive (D:) as `Beatrice_Nduta.txt`, following the `firstname_lastname.txt` naming format.
 
-![Figure 2: Test file saved on the USB drive](screenshots/fig02_test_file_on_usb_drive.png)
+<img width="798" height="198" alt="fig 2 File creation on Drive" src="https://github.com/user-attachments/assets/e24add0b-dd9c-409e-96a8-59f6ab4b1abd" />
 
 *Figure 2: Test file saved on the USB drive.*
 
@@ -84,7 +84,7 @@ I opened a new file in Notepad++, wrote a short message about myself and saved i
 
 In FTK Imager: **File > Create Disk Image**, select **Physical Drive**, then choose the external drive (JetFlash Transcend 4GB USB Device) in the source drive pop-up and click **Finish**.
 
-![Figure 3: Selecting the physical source drive](screenshots/fig03_select_source_drive.png)
+<img width="1538" height="883" alt="Fig 3 Disk image creation1" src="https://github.com/user-attachments/assets/e4db3e2d-2a8d-43fd-b213-d5197f27a984" />
 
 *Figure 3: Selecting the physical source drive.*
 
@@ -92,7 +92,7 @@ In FTK Imager: **File > Create Disk Image**, select **Physical Drive**, then cho
 
 Next I added the image destination and selected **RAW (dd)** as the image type, then filled in the evidence item information (case number `B102-Lab03-001`, evidence number `EV-001`, examiner Beatrice Nduta).
 
-![Figure 4: Evidence item information](screenshots/fig04_evidence_item_information.png)
+<img width="1316" height="812" alt="Fig 4 Image file info" src="https://github.com/user-attachments/assets/c7e8dc8d-3d25-42cc-91bf-b49cc5c9797a" />
 
 *Figure 4: Evidence item information.*
 
@@ -100,7 +100,7 @@ Next I added the image destination and selected **RAW (dd)** as the image type, 
 
 I selected the destination folder, named the image `Lab03_USB-Image`, set the fragment size to `0` so that the image is generated as one file, and clicked **Finish**.
 
-![Figure 5: Image destination folder and settings (username redacted)](screenshots/fig05_image_destination_settings.png)
+<img width="1266" height="771" alt="Fig 5 Image destination folder" src="https://github.com/user-attachments/assets/59d8434d-0f3e-47ac-8599-54677ce621a6" />
 
 *Figure 5: Image destination folder and settings (username redacted).*
 
@@ -108,7 +108,7 @@ I selected the destination folder, named the image `Lab03_USB-Image`, set the fr
 
 I clicked **Start** and waited for the image to generate. The USB drive must not be unplugged until the image is complete.
 
-![Figure 6: Image creation in progress (username redacted)](screenshots/fig06_image_creation_in_progress.png)
+<img width="1205" height="691" alt="FIg 6 image creation in progress" src="https://github.com/user-attachments/assets/43caa98a-908b-4a45-a1d0-389529a302de" />
 
 *Figure 6: Image creation in progress (username redacted).*
 
@@ -116,7 +116,7 @@ I clicked **Start** and waited for the image to generate. The USB drive must not
 
 When the image was complete, FTK Imager verified it: the MD5 and SHA1 hashes computed from the image matched the hashes in the report, and no bad blocks were found.
 
-![Figure 7: Drive/Image verify results: hashes match, no bad blocks](screenshots/fig07_verify_results.png)
+<img width="1327" height="412" alt="Fig 7 successful image creation" src="https://github.com/user-attachments/assets/2825a26f-7200-48fa-8f11-a1003140cd45" />
 
 *Figure 7: Drive/Image verify results: hashes match, no bad blocks.*
 
@@ -124,11 +124,12 @@ When the image was complete, FTK Imager verified it: the MD5 and SHA1 hashes com
 
 The image summary records the case information, host computer details and the source drive details, including the sector count, drive model, serial number and computed hashes.
 
-![Figure 8: Image summary: case information and host details](screenshots/fig08_image_summary_case_and_host.png)
+<img width="882" height="552" alt="Fig 8 Image summary" src="https://github.com/user-attachments/assets/6d603080-cc4e-4730-96f0-2e86bbd451f7" />
 
 *Figure 8: Image summary: case information and host details.*
 
-![Figure 9: Image summary: source drive information and computed hashes](screenshots/fig09_image_summary_source_and_hashes.png)
+<img width="876" height="532" alt="Fig 9 Image summary2" src="https://github.com/user-attachments/assets/2bc5d603-1dd7-456f-a9e2-76a62ae94cfc" />
+
 
 *Figure 9: Image summary: source drive information and computed hashes.*
 
@@ -142,13 +143,15 @@ I calculated the SHA-256 hash of the acquired image file in PowerShell to compar
 Get-FileHash -Algorithm SHA256 -LiteralPath "C:\Users\<username>\Documents\PDFI\Assignments\B102\Lab03\USB-Image\Lab03_USB-Image.001"
 ```
 
-![Figure 10: SHA-256 hash of the acquired image](screenshots/fig10_sha256_of_acquired_image.png)
+<img width="1573" height="191" alt="Fig 10 Aquired Image hashing" src="https://github.com/user-attachments/assets/8a1aa49c-77c4-48a0-899f-d50b2f701cc3" />
+
 
 *Figure 10: SHA-256 hash of the acquired image.*
 
 The raw source drive was hashed with a PowerShell script that reads the device in 1 MB chunks (see [section 10](#10-challenges-and-solution)):
 
-![Figure 11: SHA-256 hash of the raw source drive](screenshots/fig11_sha256_of_raw_drive_script.png)
+<img width="1565" height="473" alt="Fig 11 RAW Image hashing" src="https://github.com/user-attachments/assets/601530a8-39f0-4ec4-9e1a-5c4b324490f4" />
+
 
 *Figure 11: SHA-256 hash of the raw source drive.*
 
@@ -177,7 +180,8 @@ Thank you.
 
 FTK Imager also lists the file slack (`Beatrice_Nduta.txt.FileSlack`, 3,961 bytes) and the `System Volume Information` folder.
 
-![Figure 12: Acquired image contents showing Beatrice_Nduta.txt](screenshots/fig12_acquired_image_contents.png)
+<img width="1361" height="723" alt="Fig 12 Aquired image content" src="https://github.com/user-attachments/assets/dcd811dc-7a0d-4ca5-a39a-ed32fe579651" />
+
 
 *Figure 12: Acquired image contents showing Beatrice_Nduta.txt.*
 
@@ -190,7 +194,8 @@ Get-FileHash -Algorithm SHA256 -LiteralPath "\\.\PHYSICALDRIVE1"
 # Resolve-Path : Cannot find path '\\.\PHYSICALDRIVE1' because it does not exist.
 ```
 
-![Figure 13: Error hashing the raw drive with Get-FileHash](screenshots/fig13_get_filehash_error.png)
+<img width="1086" height="350" alt="Fig 13 Errors hashing the Raw dd Image" src="https://github.com/user-attachments/assets/51b83248-d54b-42fd-b721-d3dfe51a00da" />
+
 
 *Figure 13: Error hashing the raw drive with Get-FileHash.*
 
