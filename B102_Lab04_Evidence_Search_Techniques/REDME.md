@@ -34,22 +34,14 @@ This report documents a digital forensics investigation of an acquired NTFS USB 
 
 
 | Phase & Step | Key Commands Executed | Forensic Purpose & Findings |
-
-| :--- | :--- | :--- |
-
-| **Steps 1–3:** Workspace, Acquisition & Hashing | `mkdir -p ~/CIP-B102-Lab04_Beatrice_Nduta/{searchlab,reports,screenshots}`<br>`wget -q <source_url>/NTFS.001`<br>`md5sum NTFS.001` | Isolated case artifacts and computed baseline MD5 hash (`fa7eecd50a691ab3245653ae91b762b2`) to verify evidence integrity before and after analysis. |
-
-| **Steps 4–5:** Image Inspection & Read-Only Mount | `file NTFS.001`<br>`sudo losetup --partscan --find --show --read-only NTFS.001` | Identified DOS/MBR boot sector with an NTFS partition (`ID=0x7`, sector 128). Attached to `/dev/loop0` in read-only mode to prevent metadata alteration. |
-
-| **Steps 6–7:** Directory Structure & Enumeration | `tree /run/media/kali/"NEW VOLUME"`<br>`cd /run/media/kali/"NEW VOLUME" && find .` | Mapped 3 directories and 14 files, including the `forTeaching` directory containing documents, hashes, a PST archive, and Python scripts. |
-
-| **Step 8:** Name, Wildcard & Regex Searches | `find . -iname hash.TXT`<br>`find . -type f -name "*123*"`<br>`find . -type f -regextype egrep -regex ".*[A-Z]{3}.*\..*"` | Demonstrated case-insensitive matching (`-iname`), glob wildcards (`*`, `?`), and extended regex filters to locate filenames containing digits or uppercase sequences. |
-
-| **Step 9:** Mounted Volume Permissions | `find ./forTeaching -type f -perm 777 -print`<br>`ls -l ./forTeaching` | Returned no `777` matches; all files displayed uniform `755` permissions assigned by Linux at mount time rather than native Windows ACLs. |
-
-| **Steps 10–13:** MACB Behavior, Time, Size & User Filters | `stat myFile.txt`<br>`sudo chmod 664 testTimeStamp.txt`<br>`find . -type f -cmin -60`<br>`find . -size +10M -size -300M`<br>`find /home -user kali -iname "*.txt"` | Verified that content edits update both `mtime` and `ctime`, whereas `chmod` updates only `ctime` and editor reads update `atime`. Filtered artifacts by time windows, byte/MB sizes, and user ownership. |
-
-| **Step 14:** Timestomping & Anti-Forensics | `sudo timedatectl set-ntp false`<br>`sudo date --set "2023-01-01 01:01:01"`<br>`touch -a -m -t 203501231145.20 fakeTime2.txt`<br>`touch fakeTime3.txt -r fakeTime2.txt`<br>`history \| tail` | Backdated file birth via clock manipulation after disabling NTP/VMware sync, forged future timestamps via `touch`, and uncovered tampering commands in bash history. |
+|---|---|---|
+| Steps 1–3: Workspace, Acquisition & Hashing | `mkdir -p ~/CIP-B102-Lab04_Beatrice_Nduta/{searchlab,reports,screenshots}`<br>`wget -q <source_url>/NTFS.001`<br>`md5sum NTFS.001` | Isolated case artifacts and computed baseline MD5 hash (`fa7eecd50a691ab3245653ae91b762b2`) to verify evidence integrity before and after analysis. |
+| Steps 4–5: Image Inspection & Read-Only Mount | `file NTFS.001`<br>`sudo losetup --partscan --find --show --read-only NTFS.001` | Identified DOS/MBR boot sector with an NTFS partition (`ID=0x7`, sector 128). Attached to `/dev/loop0` in read-only mode to prevent metadata alteration. |
+| Steps 6–7: Directory Structure & Enumeration | `tree /run/media/kali/"NEW VOLUME"`<br>`cd /run/media/kali/"NEW VOLUME" && find .` | Mapped 3 directories and 14 files, including the `forTeaching` directory containing documents, hashes, a PST archive, and Python scripts. |
+| Step 8: Name, Wildcard & Regex Searches | `find . -iname hash.TXT`<br>`find . -type f -name "*123*"`<br>`find . -type f -regextype egrep -regex ".*[A-Z]{3}.*\..*"` | Demonstrated case-insensitive matching (`-iname`), glob wildcards (`*`, `?`), and extended regex filters to locate filenames containing digits or uppercase sequences. |
+| Step 9: Mounted Volume Permissions | `find ./forTeaching -type f -perm 777 -print`<br>`ls -l ./forTeaching` | Returned no `777` matches; all files displayed uniform `755` permissions assigned by Linux at mount time rather than native Windows ACLs. |
+| Steps 10–13: MACB Behavior, Time, Size & User Filters | `stat myFile.txt`<br>`sudo chmod 664 testTimeStamp.txt`<br>`find . -type f -cmin -60`<br>`find . -size +10M -size -300M`<br>`find /home -user kali -iname "*.txt"` | Verified that content edits update both `mtime` and `ctime`, whereas `chmod` updates only `ctime` and editor reads update `atime`. Filtered artifacts by time windows, byte/MB sizes, and user ownership. |
+| Step 14: Timestomping & Anti-Forensics | `sudo timedatectl set-ntp false`<br>`sudo date --set "2023-01-01 01:01:01"`<br>`touch -a -m -t 203501231145.20 fakeTime2.txt`<br>`touch fakeTime3.txt -r fakeTime2.txt`<br>`history \| tail` | Backdated file birth via clock manipulation after disabling NTP/VMware sync, forged future timestamps via `touch`, and uncovered tampering commands in bash history. |
 
 
 
@@ -66,7 +58,7 @@ This report documents a digital forensics investigation of an acquired NTFS USB 
 
 
 | Action Performed | `atime` (Access) | `mtime` (Modify) | `ctime` (Change) | `Birth` (Created) |
-|--- |---|---|---|---|
+|---|---|---|---|---|
 | Appending content (`>>`) | Unchanged | **Updated** | **Updated** | Unchanged |
 | Changing permissions (`chmod 664`) | Unchanged | Unchanged | **Updated** | Unchanged |
 | Opening file in editor (`l3afpad`) | **Updated** | Unchanged | Unchanged | Unchanged |
