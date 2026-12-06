@@ -66,18 +66,12 @@ This report documents a digital forensics investigation of an acquired NTFS USB 
 
 
 | Action Performed | `atime` (Access) | `mtime` (Modify) | `ctime` (Change) | `Birth` (Created) |
-
-| :--- | :--- | :--- | :--- | :--- |
-
-| **Appending content (`>>`)** | Unchanged | **Updated** | **Updated** | Unchanged |
-
-| **Changing permissions (`chmod 664`)** | Unchanged | Unchanged | **Updated** | Unchanged |
-
-| **Opening file in editor (`l3afpad`)** | **Updated** | Unchanged | Unchanged | Unchanged |
-
-| **Copying recursively (`cp -r`)** | New (copy time) | New (copy time) | New (copy time) | New (copy time) |
-
-| **Archive copying (`cp -a`)** | Preserved | Preserved | New (copy time) | New (copy time) |
+|--- |---|---|---|---|
+| Appending content (`>>`) | Unchanged | **Updated** | **Updated** | Unchanged |
+| Changing permissions (`chmod 664`) | Unchanged | Unchanged | **Updated** | Unchanged |
+| Opening file in editor (`l3afpad`) | **Updated** | Unchanged | Unchanged | Unchanged |
+| Copying recursively (`cp -r`) | New (copy time) | New (copy time) | New (copy time) | New (copy time) |
+| Archive copying (`cp -a`) | Preserved | Preserved | New (copy time) | New (copy time) |
 
 
 
