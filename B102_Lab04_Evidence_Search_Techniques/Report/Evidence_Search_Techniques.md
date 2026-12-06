@@ -47,7 +47,7 @@ cd ~/CIP-B102-Lab04_Beatrice_Nduta/searchlab
 
 ```
 
-![Fig 1: Working directory setup](screenshots/fig1_working_dir.png)
+<img width="1612" height="392" alt="Fig 1 working dir" src="https://github.com/user-attachments/assets/4ae727bf-afe1-4ef6-bb85-a397ba79c2f9" />
 
 
 
@@ -69,7 +69,7 @@ ls -l
 
 ```
 
-![Fig 2: Evidence file acquisition](screenshots/fig2_evidence_acquisition.png)
+<img width="548" height="182" alt="Fig 2 Evidence file aquisition" src="https://github.com/user-attachments/assets/90a705ed-ab3c-4b7f-8a8c-ad247c0b64a6" />
 
 
 
@@ -93,7 +93,7 @@ md5sum NTFS.001
 
 
 
-![Fig 3: Original file hashing](screenshots/fig3_file_hashing.png)
+<img width="578" height="228" alt="Fig 3 Original file hashing" src="https://github.com/user-attachments/assets/16fbb300-4896-48ed-8227-5ccf1fb9b5d9" />
 
 
 
@@ -117,7 +117,7 @@ file NTFS.001
 
 
 
-![Fig 4: File information](screenshots/fig4_file_info.png)
+<img width="1918" height="276" alt="Fig 4 Image info" src="https://github.com/user-attachments/assets/3762fe47-a4e3-4ee4-a1f0-6c6778ebf7b7" />
 
 
 
@@ -141,7 +141,7 @@ sudo losetup --partscan --find --show --read-only NTFS.001
 
 
 
-![Fig 5: Read-only loop device mount](screenshots/fig5_readonly_mount.png)
+<img width="672" height="177" alt="Fig 5 read-only" src="https://github.com/user-attachments/assets/656ff2fb-6896-46a7-afb2-abcdfa0ac612" />
 
 
 
@@ -161,7 +161,7 @@ tree /run/media/kali/"NEW VOLUME"
 
 ```
 
-![Fig 6: Directory tree view](screenshots/fig6_tree_view.png)
+<img width="1342" height="937" alt="Fig 6 file structure view" src="https://github.com/user-attachments/assets/bec9203d-88b2-4cb4-a543-9bb798c6b1f6" />
 
 
 
@@ -183,7 +183,7 @@ find .
 
 ```
 
-![Fig 7: Recursive file listing](screenshots/fig7_recursive_find.png)
+<img width="807" height="416" alt="Fig 7 file find recursively" src="https://github.com/user-attachments/assets/18a13f0c-2c48-429a-b112-132d5fc102f8" />
 
 
 
@@ -209,7 +209,7 @@ find . -iname hash.TXT     # Matches ./forTeaching/hash.txt
 
 ```
 
-![Fig 8: Case-sensitive vs. case-insensitive search](screenshots/fig8_name_search.png)
+<img width="785" height="530" alt="Fig 8 file and dir search" src="https://github.com/user-attachments/assets/7454992d-6981-4618-b043-da5dfbb9808d" />
 
 
 
@@ -225,7 +225,7 @@ find . -type f -name "*123*"
 
 ```
 
-![Fig 9: Wildcard pattern matching](screenshots/fig9_wildcard_search.png)
+<img width="677" height="506" alt="Fig 9 search to match pre-defined parameters" src="https://github.com/user-attachments/assets/a9ee183a-a78e-4685-a28e-2db9f054fba5" />
 
 
 
@@ -239,7 +239,7 @@ find . -type f -regextype egrep -regex ".*[A-Z]{3}.*\..*"
 
 ```
 
-![Fig 10: Regular expression search](screenshots/fig10_regex_search.png)
+<img width="762" height="463" alt="Fig 10 regex" src="https://github.com/user-attachments/assets/1f730ba9-56bd-4bf9-8897-581b2d626a11" />
 
 
 
@@ -261,7 +261,7 @@ ls -l ./forTeaching
 
 ```
 
-![Fig 11: File permission inspection](screenshots/fig11_permissions_view.png)
+<img width="1260" height="607" alt="Fig 11 file permission view" src="https://github.com/user-attachments/assets/ae8c3cba-23b6-43f1-b471-6eb48e96ea85" />
 
 
 
@@ -291,7 +291,7 @@ stat myFile.txt
 
 ```
 
-![Fig 12: Modifying content updates both mtime and ctime](screenshots/fig12_mtime_ctime.png)
+<img width="1181" height="710" alt="Fig 12 mtime changes ctime changes" src="https://github.com/user-attachments/assets/2849ad7a-b751-44b4-99e9-db8c0950a931" />
 
 
 
@@ -309,7 +309,7 @@ stat testTimeStamp.txt
 
 ```
 
-![Fig 13: Permission changes update ctime without affecting mtime](screenshots/fig13_chmod_ctime.png)
+<img width="1533" height="887" alt="Fig 13 file permission modification vs Mtime" src="https://github.com/user-attachments/assets/7fa60e27-7be3-4bb1-84bf-53878dd1ba14" />
 
 
 
@@ -323,7 +323,7 @@ l3afpad testTimeStamp.txt
 
 ```
 
-![Fig 14: Reading a file updates atime](screenshots/fig14_leafpad_access.png)
+<img width="1358" height="587" alt="Fig 14 leafpad file access" src="https://github.com/user-attachments/assets/89214c4f-fcf3-4437-b817-8e61ab3dd6e1" />
 
 
 
@@ -353,7 +353,7 @@ find . -type f -perm /u=w
 
 ```
 
-![Fig 15: Searching files by permission flags](screenshots/fig15_perm_search.png)
+<img width="1175" height="702" alt="Fig 15 file permission with -perm=xxx" src="https://github.com/user-attachments/assets/08e82e23-e3a8-4860-9a76-dff05f68ea6e" />
 
 
 
@@ -377,7 +377,7 @@ sudo find / -type f -atime -1 | grep "test"
 
 ```
 
-![Fig 16: Searching files changed or accessed within specific timeframes](screenshots/fig16_time_search.png)
+<img width="991" height="803" alt="Fig 16 Find Changed,modified Files in Last 1 Hour and 24 hours" src="https://github.com/user-attachments/assets/63174b81-5fa1-4430-9fc8-5cc43cd3b50f" />
 
 
 
@@ -389,7 +389,7 @@ find . -size +20c -size -40c
 
 ```
 
-![Fig 17: Filtering search results by file size](screenshots/fig17_size_search.png)
+<img width="736" height="596" alt="Fig 17 file size using MBS" src="https://github.com/user-attachments/assets/4738eed8-895d-4d13-9d89-6ff1d79ee06b" />
 
 
 
@@ -409,7 +409,7 @@ find /home -user kali -iname "*.txt"
 
 ```
 
-![Fig 18: Searching for files owned by user kali](screenshots/fig18_user_search.png)
+<img width="1472" height="888" alt="Fig 18 finding particular user files" src="https://github.com/user-attachments/assets/3a276486-43d9-4a42-8ff0-6df19fb89315" />
 
 
 
@@ -439,9 +439,9 @@ To demonstrate why examiners cannot rely solely on file timestamps, system clock
 
    ```
 
-   ![Fig 19: Initial system date change attempt](screenshots/fig19_date_attempt.png)
+<img width="1252" height="817" alt="Fig 19 date and time modification" src="https://github.com/user-attachments/assets/8bb068ab-b55c-41de-b7f1-7f388ffd9b21" />
 
-   ![Fig 20: Disabling NTP/VMware sync to backdate timestamps](screenshots/fig20_ntp_disable.png)
+<img width="797" height="472" alt="fig 20 Date and time change,revert rerun" src="https://github.com/user-attachments/assets/0374ec77-7bc1-46ae-a47f-cfbcb7ca7942" />
 
 
 
@@ -457,7 +457,7 @@ To demonstrate why examiners cannot rely solely on file timestamps, system clock
 
    ```
 
-   ![Fig 21: Forging timestamps using touch](screenshots/fig21_touch_timestomp.png)
+   <img width="943" height="726" alt="Fig 21 faketime file creation and writting" src="https://github.com/user-attachments/assets/6755294e-2ab1-4481-bfbf-55706fb1b5e6" />
 
 
 
@@ -469,8 +469,7 @@ To demonstrate why examiners cannot rely solely on file timestamps, system clock
 
    ```
 
-   ![Fig 22: Bash history revealing timestomping commands](screenshots/fig22_history_artifacts.png)
-
+<img width="990" height="472" alt="Fig 22 Anti-anti-forensics" src="https://github.com/user-attachments/assets/114db0da-c8a4-434a-a616-74bdbc3f1fe2" />
 
 
 ---
