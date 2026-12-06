@@ -4,19 +4,17 @@
 
 | Field | Details |
 
-| :--- | :--- |
+| Institution | International Cybersecurity and Digital Forensics Academy (ICDFA) |
 
-| **Institution** | International Cybersecurity and Digital Forensics Academy (ICDFA) |
+| Course | CIP-B102 - Lab04 Evidence Search Techniques (Metadata) |
 
-| **Course** | CIP-B102 - Lab04 Evidence Search Techniques (Metadata) |
+| Examiner | Beatrice Nduta |
 
-| **Examiner** | Beatrice Nduta |
+| Environment | Kali Linux (`kali@kali`) |
 
-| **Environment** | Kali Linux (`kali@kali`) |
+| Acquired Evidence Image | `Lab04_USB-Image.NTFS.001` |
 
-| **Acquired Evidence Image** | `Lab04_USB-Image.NTFS.001` |
-
-| **Working Directory** | `~/CIP-B102-Lab04_Beatrice_Nduta/` |
+| Working Directory | `~/CIP-B102-Lab04_Beatrice_Nduta/` |
 
 
 
