@@ -105,19 +105,19 @@ Each figure number links to its screenshot.
 
 ## 6. Selected evidence
 
-![Figure 16: Original and reconstructed JPEG: identical size and hashes](screenshots/fig16_original_vs_reconstructed_hashes.png)
+<img width="747" height="332" alt="Fig 16 Image hashes" src="https://github.com/user-attachments/assets/0782c6c3-0931-4fed-b4e6-79b5d1424ead" />
 
 *Figure 16: Original and reconstructed JPEG: identical size and hashes.*
 
-![Figure 21: dd carve and binwalk -e output: identical hashes](screenshots/fig21_binwalk_extract_and_compare.png)
+<img width="688" height="320" alt="Fig 21 binwalk -e extraction for image comparison" src="https://github.com/user-attachments/assets/cb8ecde3-7a49-4977-9a03-0b6b410424a2" />
 
 *Figure 21: dd carve and binwalk -e output: identical hashes.*
 
-![Figure 28: Scalpel run: 8 Exif and 9 JFIF files, 17 carved](screenshots/fig28_scalpel_run.png)
+<img width="1347" height="461" alt="Fig 28 Output Directory and Carve usb_fat_carving 001" src="https://github.com/user-attachments/assets/3504119a-d1c1-4940-a942-ea53e88f7502" />
 
 *Figure 28: Scalpel run: 8 Exif and 9 JFIF files, 17 carved.*
 
-![Figure 31: Recovered JPEG 00000000.jpg displayed](screenshots/fig31_recovered_jpeg_display.png)
+![Uploading Fig 31 Inspect Recovered JPEGs and Check Integrity.png…]()
 
 *Figure 31: Recovered JPEG 00000000.jpg displayed.*
 
