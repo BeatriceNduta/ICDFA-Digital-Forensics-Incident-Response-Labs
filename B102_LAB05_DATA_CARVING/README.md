@@ -117,7 +117,7 @@ Each figure number links to its screenshot.
 
 *Figure 28: Scalpel run: 8 Exif and 9 JFIF files, 17 carved.*
 
-![Uploading Fig 31 Inspect Recovered JPEGs and Check Integrity.png…]()
+<img width="1365" height="630" alt="Fig 31 Inspect Recovered JPEGs and Check Integrity" src="https://github.com/user-attachments/assets/bcd271b5-4d1c-41ef-9b58-9999478a4c29" />
 
 *Figure 31: Recovered JPEG 00000000.jpg displayed.*
 
