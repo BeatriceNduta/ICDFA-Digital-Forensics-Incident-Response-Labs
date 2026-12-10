@@ -1,4 +1,4 @@
-# CIP-B102 Lab 05: Data Carving and Deleted File Recovery
+<img width="3816" height="1911" alt="Fig 12 removing new lines" src="https://github.com/user-attachments/assets/b5fb70da-06a2-4a08-8053-f1dfbfca1911" /># CIP-B102 Lab 05: Data Carving and Deleted File Recovery
 
 **Student:** Beatrice Nduta  
 **Course:** CIP-B102 Foundations of Computer and Digital Forensics (ICDFA)  
@@ -71,7 +71,7 @@ mkdir -p CIP-B102_Lab05_Beatrice_Nduta/{carvinglab,evidence,reports,logs,Screens
 cd CIP-B102_Lab05_Beatrice_Nduta/carvinglab
 ```
 
-![Figure 1: Case folder structure created](screenshots/fig01_workspace_setup.png)
+<img width="1767" height="472" alt="Fig 1 working dir" src="https://github.com/user-attachments/assets/d550046b-9d57-45cf-9ada-0bc883486630" />
 
 *Figure 1: Case folder structure created.*
 
@@ -88,13 +88,13 @@ ls -l J_ub_law.jpg
 display J_ub_law.jpg
 ```
 
-![Figure 2: Sample JPEG downloaded](screenshots/fig02_acquire_jpeg.png)
+<img width="1267" height="320" alt="Fig 2 Aquiring the image" src="https://github.com/user-attachments/assets/573c97de-5b6a-419d-ac97-b7c14d32ef7c" />
 
 *Figure 2: Sample JPEG downloaded.*
 
 **What this shows:** wget -q downloaded J_ub_law.jpg into carvinglab and ls confirms it is present.
 
-![Figure 3: Sample JPEG opened with display](screenshots/fig03_display_original_jpeg.png)
+<img width="1342" height="572" alt="Fig 3 Aquired Image display" src="https://github.com/user-attachments/assets/8941a30a-7420-42af-999f-24953da2bd31" />
 
 *Figure 3: Sample JPEG opened with display.*
 
@@ -107,7 +107,7 @@ display J_ub_law.jpg
 
 debugfs lists the data blocks allocated to a file on an ext file system. It was opened on the file system holding the file (sudo debugfs /dev/sda1) and the inode of J_ub_law.jpg was displayed.
 
-![Figure 4: Inode and data blocks of J_ub_law.jpg](screenshots/fig04_debugfs_inode_blocks.png)
+<img width="745" height="267" alt="Fig 4 data units (blocks) using debugfs" src="https://github.com/user-attachments/assets/c7520618-7f8a-46ed-b02f-0bad4b7ff1d4" />
 
 *Figure 4: Inode and data blocks of J_ub_law.jpg.*
 
@@ -122,7 +122,7 @@ debugfs lists the data blocks allocated to a file on an ext file system. It was 
 file J_ub_law.jpg
 ```
 
-![Figure 5: file command identifies a JPEG](screenshots/fig05_file_command_jpeg.png)
+<img width="1345" height="232" alt="Fig 5 Image file type" src="https://github.com/user-attachments/assets/f5ca6216-9ea3-466d-bee0-e5dad69e1fa4" />
 
 *Figure 5: file command identifies a JPEG.*
 
@@ -138,7 +138,7 @@ xxd J_ub_law.jpg | head
 xxd J_ub_law.jpg | tail -n 2
 ```
 
-![Figure 6: JPEG header and footer in hexadecimal](screenshots/fig06_hex_header_footer.png)
+<img width="647" height="336" alt="Fig 6 jpeg header and footer" src="https://github.com/user-attachments/assets/8a24a156-cc93-473a-93a7-455ab2b2a791" />
 
 *Figure 6: JPEG header and footer in hexadecimal.*
 
@@ -153,7 +153,7 @@ xxd J_ub_law.jpg | tail -n 2
 xxd -l 120 J_ub_law.jpg
 ```
 
-![Figure 7: First 120 bytes of the file](screenshots/fig07_first_120_bytes.png)
+<img width="625" height="232" alt="Fig 7 line exermination" src="https://github.com/user-attachments/assets/7420f31e-ae00-4062-9dca-7e3f4db32328" />
 
 *Figure 7: First 120 bytes of the file.*
 
@@ -170,7 +170,7 @@ xxd -p J_ub_law.jpg | grep -i "ffd8ffe1"
 xxd -p J_ub_law.jpg | head -5
 ```
 
-![Figure 8: Reading hex from a specific offset and searching plain hex](screenshots/fig08_hex_from_offsets.png)
+<img width="577" height="310" alt="Fig 8 Examine hexadecimal data from specified byte offsets" src="https://github.com/user-attachments/assets/4537f025-4685-47e5-a36a-b33793b4456d" />
 
 *Figure 8: Reading hex from a specific offset and searching plain hex.*
 
@@ -185,7 +185,7 @@ xxd -p J_ub_law.jpg | head -5
 exiftool J_ub_law.jpg
 ```
 
-![Figure 9: Embedded metadata read with exiftool](screenshots/fig09_exiftool_metadata.png)
+<img width="1316" height="597" alt="Fig 9 relevant metadata" src="https://github.com/user-attachments/assets/3ea93137-2428-419f-a74d-eb5929bc8013" />
 
 *Figure 9: Embedded metadata read with exiftool.*
 
@@ -209,25 +209,25 @@ xxd -p J_ub_law.jpg | tr -d '\n'
 xxd -p J_ub_law.jpg > sample_hex.txt
 ```
 
-![Figure 10: Plain hexadecimal output](screenshots/fig10_plain_hex_dump.png)
+<img width="1057" height="507" alt="Fig 10 plain Hex representation" src="https://github.com/user-attachments/assets/aedf0b93-cc1f-4f8c-8d1e-4d19be30a93e" />
 
 *Figure 10: Plain hexadecimal output.*
 
 **What this shows:** xxd -p prints only the hex bytes, 30 bytes per line, with no offsets or text column.
 
-![Figure 11: Searching for signatures in the hex output](screenshots/fig11_search_signatures_in_hex.png)
+<img width="905" height="430" alt="Fig 11 relevant hex output search" src="https://github.com/user-attachments/assets/86639bc0-b246-440e-8124-4d7ccc6bec35" />
 
 *Figure 11: Searching for signatures in the hex output.*
 
 **What this shows:** grep -E "ffd8|ffd9" highlights every ffd8 and ffd9 in the hex. Besides the header and footer, these byte pairs also appear many times inside the data (for example in an embedded thumbnail or by chance). A signature match alone is therefore not proof of a file boundary; the position and the matching footer matter. Because xxd -p breaks lines, a signature split across two lines would also be missed.
 
-![Figure 12: Newlines removed from the hex output](screenshots/fig12_newlines_removed.png)
+<img width="3816" height="1911" alt="Fig 12 removing new lines" src="https://github.com/user-attachments/assets/55f6de93-f466-403f-90d2-167fc405777e" />
 
 *Figure 12: Newlines removed from the hex output.*
 
 **What this shows:** tr -d '\n' deletes the line breaks, giving one continuous hex string so a signature cannot be split across lines.
 
-![Figure 13: Hex representation saved to a text file](screenshots/fig13_hex_saved_to_file.png)
+<img width="2487" height="1015" alt="Fig 13 hex rep txt file" src="https://github.com/user-attachments/assets/cd1548bd-3265-4933-ae79-c7a9f0f11923" />
 
 *Figure 13: Hex representation saved to a text file.*
 
@@ -248,19 +248,19 @@ sha256sum J_ub_law.jpg reconstructed.jpg
 md5sum J_ub_law.jpg reconstructed.jpg
 ```
 
-![Figure 14: Image reconstructed from hexadecimal](screenshots/fig14_reconstruct_with_xxd.png)
+<img width="1477" height="942" alt="Fig 14 image reconstruction using xxd" src="https://github.com/user-attachments/assets/be8c3b29-4de7-4e2a-93fd-f6be424fff50" />
 
 *Figure 14: Image reconstructed from hexadecimal.*
 
 **What this shows:** xxd -p -r converts the hex text back to binary. display opens reconstructed.jpg and shows the complete University of Baltimore School of Law image.
 
-![Figure 15: Header and footer of the reconstructed file](screenshots/fig15_verify_reconstructed_signatures.png)
+<img width="2427" height="560" alt="Fig 15 reconstructed image view" src="https://github.com/user-attachments/assets/95572796-13cc-4d38-84bd-8301cd30be43" />
 
 *Figure 15: Header and footer of the reconstructed file.*
 
 **What this shows:** file identifies reconstructed.jpg as the same Exif JPEG, and a dump of its first and last bytes shows the ffd8 ffe1 header and the ffd9 ending.
 
-![Figure 16: Original and reconstructed file compared](screenshots/fig16_original_vs_reconstructed_hashes.png)
+<img width="747" height="332" alt="Fig 16 Image hashes" src="https://github.com/user-attachments/assets/81dda37b-d221-4b47-9b63-100123e0d729" />
 
 *Figure 16: Original and reconstructed file compared.*
 
@@ -289,7 +289,7 @@ md5sum File_carving.docx
 binwalk File_carving.docx
 ```
 
-![Figure 17: Structure of File_carving.docx with binwalk](screenshots/fig17_binwalk_docx_structure.png)
+<img width="1712" height="1072" alt="Fig 17 Examining file structure using binwalk" src="https://github.com/user-attachments/assets/13ee3574-d9c4-4b03-9252-f3c79b607803" />
 
 *Figure 17: Structure of File_carving.docx with binwalk.*
 
@@ -300,7 +300,7 @@ binwalk File_carving.docx
 
 **What this step means:** This identifies the target of the carve: the embedded picture, where it sits in the container, and its checksum for later comparison.
 
-![Figure 18: Embedded image extracted by binwalk](screenshots/fig18_binwalk_embedded_image.png)
+<img width="972" height="182" alt="Fig 18 embedded image data" src="https://github.com/user-attachments/assets/8415ccf6-4967-4567-92db-e7fcd6eb5b39" />
 
 *Figure 18: Embedded image extracted by binwalk.*
 
@@ -319,7 +319,7 @@ xxd cat_again.jpg | head -2
 xxd cat_again.jpg | tail -2
 ```
 
-![Figure 19: Manual carve with dd](screenshots/fig19_dd_carve_embedded_jpeg.png)
+<img width="1417" height="835" alt="Fig 19 starting byte offset and extraction length" src="https://github.com/user-attachments/assets/86924d8b-8850-4528-ad5e-e4a1ea5295dd" />
 
 *Figure 19: Manual carve with dd.*
 
@@ -338,13 +338,13 @@ sha256sum cat_again.jpg _File_carving.docx.extracted/word/media/image1.jpeg
 md5sum cat_again.jpg _File_carving.docx.extracted/word/media/image1.jpeg
 ```
 
-![Figure 20: Carved image displayed](screenshots/fig20_carved_image_display.png)
+<img width="2177" height="716" alt="Fig 20 Curved image visualization" src="https://github.com/user-attachments/assets/d7659cbf-41d8-4c90-a6ce-bc533fb38e17" />
 
 *Figure 20: Carved image displayed.*
 
 **What this shows:** display opens cat_again.jpg and shows a complete, undistorted kitten photograph, so the manual carve is a valid image.
 
-![Figure 21: Manual carve compared with binwalk -e](screenshots/fig21_binwalk_extract_and_compare.png)
+<img width="688" height="320" alt="Fig 21 binwalk -e extraction for image comparison" src="https://github.com/user-attachments/assets/5c63d890-50e6-44b3-bfe8-8dcf62fcd132" />
 
 *Figure 21: Manual carve compared with binwalk -e.*
 
@@ -372,7 +372,7 @@ ls -lh 120M.7z
 hashdeep -c md5,sha1 120M.7z
 ```
 
-![Figure 22: USB image archive downloaded and hashed](screenshots/fig22_usb_archive_download_hash.png)
+<img width="679" height="199" alt="Fig 22 New image aquiring and hashing" src="https://github.com/user-attachments/assets/8cc912ed-110e-4ac0-bcf0-e36de7cc6832" />
 
 *Figure 22: USB image archive downloaded and hashed.*
 
@@ -388,7 +388,7 @@ hashdeep -c md5,sha1 120M.7z
 7z e 120M.7z
 ```
 
-![Figure 23: Archive listed and extracted with 7z](screenshots/fig23_extract_7z_archive.png)
+<img width="671" height="511" alt="Fig 23 file extraction and verification" src="https://github.com/user-attachments/assets/61a83e28-31ea-411c-8174-b8b3697ebf56" />
 
 *Figure 23: Archive listed and extracted with 7z.*
 
@@ -405,7 +405,7 @@ grep "checksum" usb_fat_carving.001.txt
 fdisk -l usb_fat_carving.001
 ```
 
-![Figure 24: Disk image verified against the reference checksums](screenshots/fig24_verify_disk_image_hashes.png)
+<img width="666" height="224" alt="Fig 24 Verifying usb_fat_carving 001" src="https://github.com/user-attachments/assets/4ab24693-ca45-44e3-aa64-812fde741e6b" />
 
 *Figure 24: Disk image verified against the reference checksums.*
 
@@ -421,7 +421,7 @@ fdisk -l usb_fat_carving.001
 fls -o 128 usb_fat_carving.001
 ```
 
-![Figure 25: Partition layout and file listing](screenshots/fig25_partition_layout_fls.png)
+<img width="826" height="556" alt="Fig 25 partition layout and deleted entries inspection" src="https://github.com/user-attachments/assets/62f2709f-6b7d-4bf8-a52e-f0e39e2382ab" />
 
 *Figure 25: Partition layout and file listing.*
 
@@ -437,7 +437,7 @@ fls -o 128 usb_fat_carving.001 | grep -v '\*'
 fls -o 128 usb_fat_carving.001 | grep '\*'
 ```
 
-![Figure 26: Allocated and deleted entries separated](screenshots/fig26_allocated_vs_deleted_entries.png)
+<img width="433" height="377" alt="Fig 26 Examine file system entries and separate allocated - deleted  entries" src="https://github.com/user-attachments/assets/a4af602c-2222-40d0-9b79-97f178013ed0" />
 
 *Figure 26: Allocated and deleted entries separated.*
 
@@ -474,7 +474,7 @@ sudo sed -i '/^#[[:space:]]*jpg[[:space:]]/s/^#[[:space:]]*//' /etc/scalpel/scal
 grep -n "jpg" /etc/scalpel/scalpel.conf
 ```
 
-![Figure 27: Scalpel configuration and JPEG rules](screenshots/fig27_scalpel_configuration.png)
+<img width="1181" height="522" alt="Fig 27 Examine Scalpel Configuration and Enable JPEG Rules" src="https://github.com/user-attachments/assets/466ddd54-ef7c-4063-afc5-4a9574a8b1ee" />
 
 *Figure 27: Scalpel configuration and JPEG rules.*
 
@@ -490,7 +490,7 @@ scalpel -c /etc/scalpel/scalpel.conf -o scalpel_usb usb_fat_carving.001
 ls -la scalpel_usb
 ```
 
-![Figure 28: Scalpel run](screenshots/fig28_scalpel_run.png)
+<img width="1347" height="461" alt="Fig 28 Output Directory and Carve usb_fat_carving 001" src="https://github.com/user-attachments/assets/7bd9a479-a71b-4a72-92ef-d4f1beeb50d6" />
 
 *Figure 28: Scalpel run.*
 
@@ -507,13 +507,13 @@ find scalpel_usb -type f ! -name "audit.txt" | wc -l
 cat scalpel_usb/audit.txt
 ```
 
-![Figure 29: Carved output directory and file count](screenshots/fig29_carved_file_count.png)
+<img width="817" height="410" alt="Fig 29 Examining the carved output directory and count total carved files" src="https://github.com/user-attachments/assets/bcf03b20-cbfa-4881-a5f3-f4c14e318ce4" />
 
 *Figure 29: Carved output directory and file count.*
 
 **What this shows:** find lists audit.txt plus 17 carved JPEGs (00000000.jpg to 00000016.jpg) in jpg-0-0 and jpg-1-0, and the filtered count is 17.
 
-![Figure 30: Scalpel audit log](screenshots/fig30_scalpel_audit_log.png)
+<img width="971" height="506" alt="Fig 30 reading scalpel_usbaudit txt" src="https://github.com/user-attachments/assets/915870dc-38a1-4552-bdcd-eca768d3c339" />
 
 *Figure 30: Scalpel audit log.*
 
@@ -529,8 +529,7 @@ display scalpel_usb/jpg-0-0/00000000.jpg
 file scalpel_usb/jpg-1-0/00000016.jpg
 ```
 
-![Figure 31: Recovered JPEG displayed](screenshots/fig31_recovered_jpeg_display.png)
-
+<img width="1365" height="630" alt="Fig 31 Inspect Recovered JPEGs and Check Integrity" src="https://github.com/user-attachments/assets/4cde6ad9-f7cd-480b-ad91-8bbc593cc0c4" />
 *Figure 31: Recovered JPEG displayed.*
 
 **What this shows:** 00000000.jpg opens in ImageMagick and shows the University of Baltimore banner, so a carved image is viewable. file identifies 00000016.jpg as a valid progressive JFIF 1.02 image (750×1334, 3 components).
