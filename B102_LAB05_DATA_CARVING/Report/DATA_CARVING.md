@@ -1,501 +1,600 @@
 # CIP-B102 Lab 05: Data Carving and Deleted File Recovery
 
+**Student:** Beatrice Nduta  
+**Course:** CIP-B102 Foundations of Computer and Digital Forensics (ICDFA)  
+**Date of work:** 8 to 9 December 2026
 
+> Educational lab work on authorised training files. The evidence files (`J_ub_law.jpg`, `File_carving.docx`, `120M.7z` and the 119 MiB image `usb_fat_carving.001`) come from the course repository and are not included here.
+
+## Contents
+
+- [1. Overview](#1-overview)
+- [2. Tasks 1 and 2: JPEG Structure, Hexadecimal Conversion and Reconstruction](#2-tasks-1-and-2-jpeg-structure-hexadecimal-conversion-and-reconstruction)
+- [3. Task 3: Manual and Automated Carving from a Compound Document](#3-task-3-manual-and-automated-carving-from-a-compound-document)
+- [4. Tasks 4 and 5: Disk Image Verification and FAT16 Examination](#4-tasks-4-and-5-disk-image-verification-and-fat16-examination)
+- [5. Task 6: Automated Carving with Scalpel](#5-task-6-automated-carving-with-scalpel)
+- [6. Limitations](#6-limitations)
+- [7. Findings and Conclusion](#7-findings-and-conclusion)
+- [Repository structure](#repository-structure)
+
+---
 
 | Field | Details |
+|---|---|
+| Institution | International Cybersecurity and Digital Forensics Academy (ICDFA) |
+| Course | CIP-B102 Foundations of Computer and Digital Forensics, Lab 05: Data Carving and Deleted File Recovery |
+| Examiner | Beatrice Nduta |
+| Environment | Kali Linux VM, user kali; system clock in EAT (UTC+3) |
+| Evidence files | J_ub_law.jpg, File_carving.docx, 120M.7z (containing usb_fat_carving.001) |
+| Working directory | ~/CIP-B102_Lab05_Beatrice_Nduta/carvinglab (also evidence, reports, logs, Screenshots) |
+| Date of work | 8 to 9 December 2026 |
 
-| :--- | :--- |
 
-| **Institution** | International Cybersecurity and Digital Forensics Academy (ICDFA) |
+## 1. Overview
 
-| **Course / Lab** | CIP-B102 — Data Carving and Deleted File Recovery |
+Data carving is a digital forensics technique that extracts and reconstructs files or data fragments directly from raw storage data, such as unallocated space, slack space or corrupted drives, without relying on file system metadata. This lab examines the binary structure of a JPEG file, reconstructs it from hexadecimal, carves an embedded image out of a Word document by hand, then recovers deleted files from a FAT16 USB image using The Sleuth Kit and Scalpel. All carving was done on working copies, and each result was checked by hash comparison.
 
-| **Examiner** | Beatrice Nduta |
 
-| **Environment** | Kali Linux (`kali@kali`) |
+### Tools used
 
-| **Acquired Evidence Case** | `Lab05_Data_Carving` (`J_ub_law.jpg`, `File_carving.docx`, `120M.7z` / `usb_fat_carving.001`) |
+| Purpose | Tools |
+|---|---|
+| Acquisition and viewing | wget, ls, display (ImageMagick), exiftool 13.55 |
+| Hex examination and reconstruction | file, xxd (including xxd -p and xxd -p -r), grep, tr, head, tail |
+| File system structure | debugfs, fdisk, fls (The Sleuth Kit) |
+| Manual and embedded-file carving | binwalk, dd |
+| Archive and hash verification | 7z (7-Zip 26.01), hashdeep 1.0, md5sum, sha256sum, stat |
+| Automated signature carving | scalpel 1.60 with /etc/scalpel/scalpel.conf |
 
-| **Working Directory** | `~/CIP-B102_Lab05_Beatrice_Nduta/carvinglab` |
 
-| **Date** | December 9, 2026 |
+### Evidence integrity record
 
+| Artifact | Size (bytes) | MD5 | SHA-1 / SHA-256 |
+|---|---|---|---|
+| J_ub_law.jpg (source) | 1,692,150 | 83a360ac7f7e0ca318e5bfe39f95f137 | SHA-256 238ff34393c50e52c0e8b14fcff8ec7dc29e23914dbc435f8ef998d172a91468 |
+| reconstructed.jpg | 1,692,150 | 83a360ac7f7e0ca318e5bfe39f95f137 | SHA-256 238ff34393c50e52c0e8b14fcff8ec7dc29e23914dbc435f8ef998d172a91468 (identical) |
+| File_carving.docx | 97,702 | 9b1439ffd4a30d86a08299e659210590 | Not recorded |
+| cat_again.jpg and image1.jpeg | 85,046 | 597cef9fa6bab3b73312e8e274364b04 | SHA-256 eee248644fe8235ea159514fbe1518af8cb269cf1f76ddba1dfb3a6d94092f24 (identical) |
+| 120M.7z | 36,720,470 | dfe7b5424e54cd1bf50d5df47aceeb3c | SHA-1 2810745018afaa2da31dc17a8eb590fca66eeef7 |
+| usb_fat_carving.001 | 124,780,544 | ba4a1d0ba49f4a6667b00a3b3e85e604 | SHA-1 bcc2d49fd49c9521ecb1739f6542c6bf327375ef (verified against reference file) |
 
 
----
+## 2. Tasks 1 and 2: JPEG Structure, Hexadecimal Conversion and Reconstruction
 
 
+### Step 1a: Working directory
 
-## Executive Overview & Principles of Data Carving
+**What this step means:** Every case gets its own folder so evidence, outputs, reports and logs stay separate. This prevents accidental overwriting, keeps paths predictable and makes the work repeatable, which is basic evidence-handling practice.
 
+```bash
+mkdir -p CIP-B102_Lab05_Beatrice_Nduta/{carvinglab,evidence,reports,logs,Screenshots}
+cd CIP-B102_Lab05_Beatrice_Nduta/carvinglab
+```
 
+![Figure 1: Case folder structure created](screenshots/fig01_workspace_setup.png)
 
-This laboratory investigation demonstrates **data carving**, a digital forensics methodology used to extract and reconstruct files or data fragments directly from raw storage media, unallocated space, slack space, or compound container files without relying on file system metadata (such as directory entries, File Allocation Tables, or inodes).
+*Figure 1: Case folder structure created.*
 
+**What this shows:** mkdir -p with brace expansion created the case folder and its five sub-folders in one step. The first cd attempts failed (“no such file or directory”) because the name was typed with hyphens instead of underscores; after correcting it, cd worked. A separate working folder keeps files isolated, prevents accidental overwrites and keeps paths predictable.
 
 
-When a file is deleted on standard file systems, its directory entry is typically marked unallocated or removed and its allocated clusters or blocks are returned to free space, while the underlying raw bytes remain on disk until overwritten. Data carving scans raw byte streams for structural boundaries—such as magic header and footer signatures—to reconstruct complete or partial files even when file system structures are damaged, wiped, or unsupported.
+### Step 1b: Acquire the image
 
+**What this step means:** This step obtains the file to be examined. Work is done on this copy and the source is never changed, and its hash (recorded later) proves the copy stays unaltered.
 
+```bash
+wget -q https://raw.githubusercontent.com/frankwxu/digital-forensics-lab/main/Basic_Computer_Skills_for_Forensics/file_carving/usb_file/J_ub_law.jpg
+ls -l J_ub_law.jpg
+display J_ub_law.jpg
+```
 
----
+![Figure 2: Sample JPEG downloaded](screenshots/fig02_acquire_jpeg.png)
 
+*Figure 2: Sample JPEG downloaded.*
 
+**What this shows:** wget -q downloaded J_ub_law.jpg into carvinglab and ls confirms it is present.
 
-## Forensic Significance of File Header and Footer Signatures
+![Figure 3: Sample JPEG opened with display](screenshots/fig03_display_original_jpeg.png)
 
+*Figure 3: Sample JPEG opened with display.*
 
+**What this shows:** display (ImageMagick) opens the picture, which shows the University of Baltimore School of Law building. This visually confirms the download is a real image.
 
-Operating systems and file browsers frequently rely on file extensions (such as `.jpg`, `.pdf`, or `.docx`), which can be renamed, stripped, or spoofed to conceal evidence. Structured file formats instead begin with recognizable magic bytes and often terminate with defined footers or structural markers:
 
+### Step 1c: Data units (blocks) of the image with debugfs
 
+**What this step means:** A file’s content lives in numbered data blocks on the disk. Knowing which blocks hold the file, and that they are in one unbroken run, shows the file can be recovered by reading those bytes directly, which is the idea behind carving.
 
-* **Header Signatures:** Identify the start of a specific file format within a raw byte stream (for example, JPEG files begin with `0xFFD8` followed by format markers such as `Exif` or `JFIF`, while `.docx` files are ZIP containers beginning with PK/ZIP local file headers).
+debugfs lists the data blocks allocated to a file on an ext file system. It was opened on the file system holding the file (sudo debugfs /dev/sda1) and the inode of J_ub_law.jpg was displayed.
 
-* **Footer & End Markers:** Define where a file's data stream terminates (for example, `0xFFD9` marks the JPEG End of Image marker, or the next internal entry offset bounds an embedded archive stream).
+![Figure 4: Inode and data blocks of J_ub_law.jpg](screenshots/fig04_debugfs_inode_blocks.png)
 
-* **Embedded Metadata (Exif / Application Segments):** Provides provenance and timeline context—such as capture timestamps, camera make/model, editing software, and copyright records—helping analysts corroborate authenticity alongside cryptographic hashing.
+*Figure 4: Inode and data blocks of J_ub_law.jpg.*
 
-* **Noise Reduction:** Pairing specific header rules with footer markers confirms true file types, detects extension spoofing, validates file completeness, and prevents over-carving into unrelated adjacent data.
+**What this shows:** Inode 793719, regular file, mode 0664, size 1,692,150 bytes, one link. Blockcount 3312 is counted in 512-byte units: 3,312 × 512 = 1,695,744 bytes, which is 414 blocks of 4,096 bytes. This matches the single extent (0-413): 7378034-7378447, so the file is stored in one contiguous run of 414 blocks. A contiguous file is easy to carve. The times (all 8 Dec 2026, 21:07 to 21:12) are the download and viewing times.
 
 
+### Step 1d: Identify the file type
 
----
+**What this step means:** The file command decides the type from the file’s content (its magic bytes), not from the name, so a renamed or spoofed file cannot fool it.
 
+```bash
+file J_ub_law.jpg
+```
 
+![Figure 5: file command identifies a JPEG](screenshots/fig05_file_command_jpeg.png)
 
-## Evidence Integrity Verification Summary
+*Figure 5: file command identifies a JPEG.*
 
+**What this shows:** file reports JPEG image data, Exif standard, with the camera details (NIKON CORPORATION, NIKON D4), baseline encoding, 1920×1080 and 3 components. The Exif block records the original camera frame size (4928×3280), while the JPEG itself is 1920×1080.
 
 
-Forensic integrity was maintained by isolating all case artifacts inside `~/CIP-B102_Lab05_Beatrice_Nduta/{carvinglab,evidence,reports,logs,Screenshots}`, directing carved outputs into dedicated subdirectories, and verifying file sizes and cryptographic hashes before and after extraction:
+### Step 1e: JPEG header and footer signatures
 
+**What this step means:** A JPEG begins with FF D8 and ends with FF D9. These two markers are what a carving tool searches for to find where a picture starts and stops in raw data.
 
+```bash
+xxd J_ub_law.jpg | head
+xxd J_ub_law.jpg | tail -n 2
+```
 
-| Evidence / Output Artifact | Size (Bytes) | MD5 Checksum | SHA-1 / SHA-256 Checksum & Verification |
+![Figure 6: JPEG header and footer in hexadecimal](screenshots/fig06_hex_header_footer.png)
 
-| :--- | :--- | :--- | :--- |
+*Figure 6: JPEG header and footer in hexadecimal.*
 
-| `J_ub_law.jpg` (Baseline Source) | `1692150` | `83a360ac7f7e0ca318e5bfe39f95f137` | SHA-256: `238ff34393c50e52c0e8b14fcff8ec7dc29e23914dbc435f8ef998d172a91468` (Verified baseline) |
+**What this shows:** The file starts with ffd8 (Start Of Image) followed by ffe1 (the Exif APP1 marker), a length field and the text “Exif” and “II*” (little-endian TIFF header). The last line, at offset 0x19d1f0, ends with ffd9 (End Of Image). The ffd9 sits in the last two bytes, so the file ends at 0x19d1f6 = 1,692,150 bytes.
 
-| `reconstructed.jpg` | `1692150` | `83a360ac7f7e0ca318e5bfe39f95f137` | SHA-256: `238ff34393c50e52c0e8b14fcff8ec7dc29e23914dbc435f8ef998d172a91468` (Bit-exact match) |
 
-| `File_carving.docx` | `97702` (96 KiB) | `9b1439ffd4a30d86a08299e659210590` | Container verified prior to `dd` and `binwalk -e` carving |
+### Step 1f: First 120 bytes
 
-| `cat_again.jpg` & `image1.jpeg` | `85046` | `597cef9fa6bab3b73312e8e274364b04` | SHA-256: `eee248644fe8235ea159514fbe1518af8cb269cf1f76ddba1dfb3a6d94092f24` (Bit-exact match) |
+**What this step means:** Looking at the first bytes shows the header layout: the start marker, the Exif block and where the camera metadata begins.
 
-| `120M.7z` | `36720470` | `dfe7b5424e54cd1bf50d5df47aceeb3c` | SHA-1: `2810745018afaa2da31dc17a8eb590fca66eeef7` (Verified via `hashdeep`) |
+```bash
+xxd -l 120 J_ub_law.jpg
+```
 
-| `usb_fat_carving.001` | `124780544` | `ba4a1d0ba49f4a6667b00a3b3e85e604` | SHA-1: `bcc2d49fd49c9521ecb1739f6542c6bf327375ef` (Matches reference log) |
+![Figure 7: First 120 bytes of the file](screenshots/fig07_first_120_bytes.png)
 
+*Figure 7: First 120 bytes of the file.*
 
+**What this shows:** xxd -l 120 limits the dump to the first 120 bytes (0x78). It shows the ffd8 ffe1 signature, the Exif and TIFF header, and the start of the first directory entries that hold the camera metadata.
 
----
 
+### Step 1g: Hexadecimal data from specified byte offsets
 
+**What this step means:** Jumping to a known offset lets an examiner read an exact location, such as the footer, and searching the plain hex shows how signatures can be located automatically.
 
-## Practical Walkthrough & Experimental Results (Tasks 1–6)
+```bash
+xxd -s 0x19d1f0 J_ub_law.jpg
+xxd -p J_ub_law.jpg | grep -i "ffd8ffe1"
+xxd -p J_ub_law.jpg | head -5
+```
 
+![Figure 8: Reading hex from a specific offset and searching plain hex](screenshots/fig08_hex_from_offsets.png)
 
+*Figure 8: Reading hex from a specific offset and searching plain hex.*
 
-### Task 1: Workspace Setup, Block Allocation & Signature Inspection (Figures 1–9)
+**What this shows:** xxd -s 0x19d1f0 starts the dump at the footer offset and shows ffd9 at the end. xxd -p prints plain hex without offsets, and grep -i finds the header string ffd8ffe1 at the very start of the output.
 
 
+### Step 1h: Embedded metadata
 
-1. **Working Directory & Evidence Acquisition (`mkdir`, `wget`, `display`):**
+**What this step means:** Exif metadata records the camera, software and dates stored inside the file. It helps establish where an image came from, but it can be edited, so it supports rather than proves a finding.
 
-   ```bash
+```bash
+exiftool J_ub_law.jpg
+```
 
-   mkdir -p ~/CIP-B102_Lab05_Beatrice_Nduta/{carvinglab,evidence,reports,logs,Screenshots}
+![Figure 9: Embedded metadata read with exiftool](screenshots/fig09_exiftool_metadata.png)
 
-   cd ~/CIP-B102_Lab05_Beatrice_Nduta/carvinglab
+*Figure 9: Embedded metadata read with exiftool.*
 
-   wget -q https://raw.githubusercontent.com/frankwxu/digital-forensics-lab/main/Basic_Computer_Skills_for_Forensics/file_carving/usb_file/J_ub_law.jpg
+**What this shows:** exiftool shows the Make (NIKON CORPORATION), model (NIKON D4), software (Adobe Photoshop 21.1 Macintosh), Modify Date 2020:08:20 10:20:05, copyright HOWARD KORN, keywords and exposure data. These internal dates differ from the file system times (8 Dec 2026), which only reflect the download.
 
-   ls -l J_ub_law.jpg
 
-   display J_ub_law.jpg
+### Step 1i: Forensic significance of signatures and metadata
 
-   ```
+- File signatures (magic bytes): operating systems and file browsers often trust extensions (.jpg, .pdf, .docx), which can be renamed, stripped or spoofed. Checking the header (FF D8) and footer (FF D9) confirms the true file type, detects extension mismatches and shows whether a file is complete or truncated. It also makes carving possible from unallocated space or raw disk images when file system metadata is gone.
+- Embedded metadata: Exif and application segments can show when a photo was captured, which device or software created or edited it, and sometimes where it was taken. They also help check whether a carved image is intact or altered. Metadata can be stripped or forged, so it must be corroborated with other evidence.
 
-   * **Observation:** Created an isolated folder structure to prevent accidental overwrites, acquired `J_ub_law.jpg` (`1,692,150` bytes), and confirmed via ImageMagick (`display`) that the baseline image depicts the *University of Baltimore School of Law*.
 
-2. **Data Block & File Type Analysis (`debugfs`, `file`):**
+### Step 2a to 2d: Plain hexadecimal representation
 
-   ```bash
+**What this step means:** Converting the binary file to hexadecimal text makes every byte visible and searchable. Removing line breaks stops a signature from being split across two lines, and saving the text keeps a portable copy of the file’s bytes.
 
-   sudo debugfs /dev/sda1
+```bash
+xxd -p J_ub_law.jpg
+xxd -p J_ub_law.jpg | grep -i -E "ffd8|ffd9"
+xxd -p J_ub_law.jpg | tr -d '\n'
+xxd -p J_ub_law.jpg > sample_hex.txt
+```
 
-   file J_ub_law.jpg
+![Figure 10: Plain hexadecimal output](screenshots/fig10_plain_hex_dump.png)
 
-   ```
+*Figure 10: Plain hexadecimal output.*
 
-   * **Observation:** `debugfs` reported Inode `793719`, size `1,692,150` bytes, `3,312` blocks, and contiguous extent `(0-413):7378034-7378447`. `file` identified `J_ub_law.jpg` as baseline JPEG image data (`1920×1080`, 3 components) with Exif TIFF metadata (`4928×3280`).
+**What this shows:** xxd -p prints only the hex bytes, 30 bytes per line, with no offsets or text column.
 
-3. **Hexadecimal Signature & Exif Metadata Examination (`xxd`, `exiftool`):**
+![Figure 11: Searching for signatures in the hex output](screenshots/fig11_search_signatures_in_hex.png)
 
-   ```bash
+*Figure 11: Searching for signatures in the hex output.*
 
-   xxd J_ub_law.jpg | head
+**What this shows:** grep -E "ffd8|ffd9" highlights every ffd8 and ffd9 in the hex. Besides the header and footer, these byte pairs also appear many times inside the data (for example in an embedded thumbnail or by chance). A signature match alone is therefore not proof of a file boundary; the position and the matching footer matter. Because xxd -p breaks lines, a signature split across two lines would also be missed.
 
-   xxd J_ub_law.jpg | tail -n 2
+![Figure 12: Newlines removed from the hex output](screenshots/fig12_newlines_removed.png)
 
-   xxd -l 120 J_ub_law.jpg
+*Figure 12: Newlines removed from the hex output.*
 
-   xxd -s 0x19d1f0 J_ub_law.jpg
+**What this shows:** tr -d '\n' deletes the line breaks, giving one continuous hex string so a signature cannot be split across lines.
 
-   xxd -p J_ub_law.jpg | grep -i "ffd8ffe1"
+![Figure 13: Hex representation saved to a text file](screenshots/fig13_hex_saved_to_file.png)
 
-   exiftool J_ub_law.jpg
+*Figure 13: Hex representation saved to a text file.*
 
-   ```
+**What this shows:** xxd -p J_ub_law.jpg > sample_hex.txt saved the hex to sample_hex.txt, and cat displays it. The file keeps its line breaks, which xxd -r -p ignores when reversing.
 
-   * **Observation:** Confirmed JPEG/Exif header `ffd8 ffe1` (`4578 6966` / `Exif`) at offset `0x00000000` and JPEG footer `ffd9` at offset `0x0019d1f0`. `exiftool` revealed camera make `NIKON CORPORATION`, model `NIKON D4`, editing software `Adobe Photoshop 21.1 (Macintosh)`, modify date `2020:08:20 10:20:05`, and copyright `HOWARD KORN`.
 
+### Step 2e to 2g: Reconstruct and verify
 
+**What this step means:** Turning the hex text back into binary and then comparing sizes and hashes proves the conversion lost nothing. The same check is used to prove that any forensic copy is identical to its source.
 
-#### Task 1 Screenshots
+```bash
+xxd -p -r sample_hex.txt > reconstructed.jpg
+display reconstructed.jpg
+file reconstructed.jpg
+ls -lh J_ub_law.jpg reconstructed.jpg
+stat -c "%n: %s bytes" J_ub_law.jpg reconstructed.jpg
+sha256sum J_ub_law.jpg reconstructed.jpg
+md5sum J_ub_law.jpg reconstructed.jpg
+```
 
-* **Fig 1 — Working Directory Setup:** `![Fig 1 Working Directory](Screenshots/fig_01_working_dir.png)` *(Directory creation and navigation to `~/CIP-B102_Lab05_Beatrice_Nduta/carvinglab`)*
+![Figure 14: Image reconstructed from hexadecimal](screenshots/fig14_reconstruct_with_xxd.png)
 
-* **Fig 2 — Acquiring the Image:** `![Fig 2 Acquiring the Image](Screenshots/fig_02_acquire_image.png)` *(Downloading `J_ub_law.jpg` via `wget -q`)*
+*Figure 14: Image reconstructed from hexadecimal.*
 
-* **Fig 3 — Acquired Image Display:** `![Fig 3 Acquired Image Display](Screenshots/fig_03_display_law.png)` *(Visual inspection of `J_ub_law.jpg` in ImageMagick)*
+**What this shows:** xxd -p -r converts the hex text back to binary. display opens reconstructed.jpg and shows the complete University of Baltimore School of Law image.
 
-* **Fig 4 — Data Units (Blocks) Using `debugfs`:** `![Fig 4 debugfs Blocks](Screenshots/fig_04_debugfs_blocks.png)` *(Inode `793719`, block count `3312`, and extent range)*
+![Figure 15: Header and footer of the reconstructed file](screenshots/fig15_verify_reconstructed_signatures.png)
 
-* **Fig 5 — Image File Type:** `![Fig 5 Image File Type](Screenshots/fig_05_file_type.png)` *(`file J_ub_law.jpg` output confirming JPEG/Exif format)*
+*Figure 15: Header and footer of the reconstructed file.*
 
-* **Fig 6 — JPEG Header & Footer / First 120 Bytes:** `![Fig 6 JPEG Header and Footer](Screenshots/fig_06_xxd_header_footer.png)` *(`xxd` head, tail, and first 120 bytes inspection)*
+**What this shows:** file identifies reconstructed.jpg as the same Exif JPEG, and a dump of its first and last bytes shows the ffd8 ffe1 header and the ffd9 ending.
 
-* **Fig 8 — Hexadecimal Data from Specified Byte Offsets:** `![Fig 8 Hex Offsets](Screenshots/fig_08_xxd_offsets.png)` *(`xxd -s 0x19d1f0` and `xxd -p | grep -i "ffd8ffe1"`)*
+![Figure 16: Original and reconstructed file compared](screenshots/fig16_original_vs_reconstructed_hashes.png)
 
-* **Fig 9 — Relevant Exif Metadata:** `![Fig 9 Exif Metadata](Screenshots/fig_09_exiftool.png)` *(`exiftool J_ub_law.jpg` metadata output)*
+*Figure 16: Original and reconstructed file compared.*
 
+**What this shows:** Both files are 1,692,150 bytes and have identical SHA-256 (238ff343…a91468) and MD5 (83a360ac…f95f137) hashes, proving an exact bit-for-bit reconstruction. Their modified times differ (8 Dec 21:08 and 9 Dec 12:42), which shows that identical content can carry different timestamps.
 
 
----
+### Summary of Tasks 1 and 2
 
+- Source and reconstructed files: J_ub_law.jpg and reconstructed.jpg in ~/CIP-B102_Lab05_Beatrice_Nduta/carvinglab.
+- Conversion and reconstruction: J_ub_law.jpg was converted to plain hex (xxd -p), saved to sample_hex.txt and rebuilt with xxd -p -r sample_hex.txt > reconstructed.jpg.
+- Visual and structural check: reconstructed.jpg displays completely, and file and xxd confirm the Exif header (ffd8ffe1) and footer (ffd9).
+- Integrity: both files are 1,692,150 bytes (1.7M) with matching MD5 and SHA-256 hashes.
 
 
-### Task 2: Hexadecimal Conversion & Binary Reconstruction (Figures 10–16)
+## 3. Task 3: Manual and Automated Carving from a Compound Document
 
 
+### Step 3a: Examine the file structure with binwalk
 
-1. **Plain Hex Export & Signature Search (`xxd -p`, `grep`, `tr`):**
+**What this step means:** A .docx is really a ZIP package of smaller files. binwalk scans it for known signatures and reports each embedded file with its offset, which is how files hidden inside a container are found.
 
-   ```bash
+```bash
+wget -q https://raw.githubusercontent.com/frankwxu/digital-forensics-lab/main/Basic_Computer_Skills_for_Forensics/file_carving/File_Carving_Manually/File_carving.docx
+ls -lh File_carving.docx
+md5sum File_carving.docx
+binwalk File_carving.docx
+```
 
-   xxd -p J_ub_law.jpg | grep -i -E "ffd8|ffd9"
+![Figure 17: Structure of File_carving.docx with binwalk](screenshots/fig17_binwalk_docx_structure.png)
 
-   xxd -p J_ub_law.jpg | tr -d '\n'
+*Figure 17: Structure of File_carving.docx with binwalk.*
 
-   xxd -p J_ub_law.jpg > sample_hex.txt
+**What this shows:** A .docx file is a ZIP container. binwalk lists its entries with decimal and hexadecimal offsets. The earlier errors (“Cannot open file”) were caused by mistyped file names (a space instead of an underscore); once the exact name File_carving.docx was used, binwalk worked. The highlighted entry is word/media/image1.jpeg at offset 3882 (0xF2A), compressed and uncompressed size 85,046 bytes. The archive ends at offset 97,680 with a 22-byte footer (97,702 bytes in total).
 
-   ```
 
-   * **Observation:** Converted `J_ub_law.jpg` into plain hexadecimal text (`sample_hex.txt`) and located primary and embedded `ffd8`/`ffd9` markers.
+### Step 3b: Embedded image data
 
-2. **Binary Reconstruction & Hash Verification (`xxd -p -r`, `stat`, `sha256sum`, `md5sum`):**
+**What this step means:** This identifies the target of the carve: the embedded picture, where it sits in the container, and its checksum for later comparison.
 
-   ```bash
+![Figure 18: Embedded image extracted by binwalk](screenshots/fig18_binwalk_embedded_image.png)
 
-   xxd -p -r sample_hex.txt > reconstructed.jpg
+*Figure 18: Embedded image extracted by binwalk.*
 
-   display reconstructed.jpg
+**What this shows:** The binwalk output header for the extracted word/media/image1.jpeg shows its MD5 checksum, 597cef9fa6bab3b73312e8e274364b04, which is used later to compare with the manually carved image.
 
-   file reconstructed.jpg
 
-   stat -c "%n: %s bytes" J_ub_law.jpg reconstructed.jpg
+### Step 3c: Starting offset and length, then manual carving with dd
 
-   sha256sum J_ub_law.jpg reconstructed.jpg
+**What this step means:** To cut a file out of a container by hand, you need its exact start byte and length. dd then copies exactly those bytes into a new file, which is manual carving.
 
-   md5sum J_ub_law.jpg reconstructed.jpg
+The ZIP entry starts at offset 3882. A ZIP local file header is 30 bytes plus the file name (word/media/image1.jpeg is 22 characters), so 52 bytes, and the JPEG data starts at 3882 + 52 = 3934. The next entry starts at 88,980, and 88,980 − 3,934 = 85,046 bytes. When the footer is used instead: Length = (footer offset − start offset) + 2.
 
-   ```
+```bash
+dd if=File_carving.docx skip=3934 of=cat_again.jpg count=85046 bs=1
+xxd cat_again.jpg | head -2
+xxd cat_again.jpg | tail -2
+```
 
-   * **Observation:** `reconstructed.jpg` rendered completely in `display`, retained valid `ffd8ffe1` header and `ffd9` footer bytes, measured `1,692,150` bytes (`1.7M`), and produced identical MD5 (`83a360ac7f7e0ca318e5bfe39f95f137`) and SHA-256 (`238ff34393c50e52c0e8b14fcff8ec7dc29e23914dbc435f8ef998d172a91468`) hashes, proving an exact bit-for-bit reconstruction.
+![Figure 19: Manual carve with dd](screenshots/fig19_dd_carve_embedded_jpeg.png)
 
+*Figure 19: Manual carve with dd.*
 
+**What this shows:** dd copied 85,046 bytes starting at byte 3934 (bs=1 makes skip and count byte-exact). The carved file starts with ffd8 ffe0 … JFIF and ends with ffd9; the footer sits at 0x14c34, so (0x14c34 + 2) = 0x14c36 = 85,046 bytes, matching the length.
 
-#### Task 2 Screenshots
 
-* **Fig 10 — Plain Hexadecimal Representation:** `![Fig 10 Plain Hex](Screenshots/fig_10_plain_hex.png)` *(`xxd -p J_ub_law.jpg` output)*
+### Step 3d and 3e: Inspect and compare with binwalk -e
 
-* **Fig 11 — Searching File Signatures in Hex Output:** `![Fig 11 Signature Search](Screenshots/fig_11_grep_signatures.png)` *(`xxd -p J_ub_law.jpg | grep -i -E "ffd8|ffd9"`)*
+**What this step means:** Opening the carved picture shows it is valid, and comparing it with the file binwalk extracts automatically checks the manual method against an independent one. Identical hashes mean the carve is exact.
 
-* **Fig 12 — Removing Newlines (`\n`):** `![Fig 12 Remove Newlines](Screenshots/fig_12_tr_newline.png)` *(`xxd -p J_ub_law.jpg | tr -d '\n'`)*
+```bash
+display cat_again.jpg
+binwalk -e File_carving.docx
+ls -lh cat_again.jpg _File_carving.docx.extracted/word/media/image1.jpeg
+sha256sum cat_again.jpg _File_carving.docx.extracted/word/media/image1.jpeg
+md5sum cat_again.jpg _File_carving.docx.extracted/word/media/image1.jpeg
+```
 
-* **Fig 13 — Saving Hexadecimal Representation to Text File:** `![Fig 13 Save Hex Text](Screenshots/fig_13_sample_hex_txt.png)` *(Redirecting plain hex to `sample_hex.txt`)*
+![Figure 20: Carved image displayed](screenshots/fig20_carved_image_display.png)
 
-* **Fig 14 — Image Reconstruction Using `xxd`:** `![Fig 14 Reconstruct Image](Screenshots/fig_14_xxd_reconstruct.png)` *(`xxd -p -r sample_hex.txt > reconstructed.jpg` and `display`)*
+*Figure 20: Carved image displayed.*
 
-* **Fig 15 — Reconstructed Image Structural Verification:** `![Fig 15 Reconstructed Verification](Screenshots/fig_15_reconstructed_file_xxd.png)` *(`file` and `xxd` header/footer check on `reconstructed.jpg`)*
+**What this shows:** display opens cat_again.jpg and shows a complete, undistorted kitten photograph, so the manual carve is a valid image.
 
-* **Fig 16 — Comparing File Sizes & Cryptographic Hashes:** `![Fig 16 Hash Comparison](Screenshots/fig_16_hashes_compare.png)` *(`stat`, `sha256sum`, and `md5sum` match across both files)*
+![Figure 21: Manual carve compared with binwalk -e](screenshots/fig21_binwalk_extract_and_compare.png)
 
+*Figure 21: Manual carve compared with binwalk -e.*
 
+**What this shows:** binwalk -e extracted word/media/image1.jpeg automatically (with a non-fatal warning about other entries it could not extract). Both files are 85,046 bytes with identical SHA-256 (eee24864…94092f24) and MD5 (597cef9f…364b04). The extracted file keeps the ZIP’s stored date (1 Jan 1980), while cat_again.jpg has today’s date, again showing identical content with different timestamps.
 
----
 
+### Summary of Task 3
 
+- Archive analysis: binwalk found word/media/image1.jpeg inside the .docx ZIP container at offset 3882 (0xF2A), size 85,046 bytes; the data starts at 3934 after the 52-byte local header.
+- Manual carving: dd extracted 85,046 bytes into cat_again.jpg (skip=3934, count=85046, bs=1), with valid ffd8 and ffd9 signatures.
+- Automated extraction: binwalk -e extracted the same image despite a non-fatal warning.
+- Verification: both files are identical in size, SHA-256 and MD5, confirming bit-level equivalence.
 
-### Task 3: Manual & Automated Carving from Compound `.docx` Containers (Figures 17–21)
 
+## 4. Tasks 4 and 5: Disk Image Verification and FAT16 Examination
 
 
-1. **Container Offset Mapping (`binwalk`):**
+### Step 4a: Acquire the USB image archive and hash it
 
-   ```bash
+**What this step means:** Hashing the downloaded archive before opening it records its fingerprint, so any later corruption or change can be detected.
 
-   wget -q https://raw.githubusercontent.com/frankwxu/digital-forensics-lab/main/Basic_Computer_Skills_for_Forensics/file_carving/File_Carving_Manually/File_carving.docx
+```bash
+wget -q https://raw.githubusercontent.com/frankwxu/digital-forensics-lab/main/Basic_Computer_Skills_for_Forensics/file_carving/usb_image/120M.7z
+ls -lh 120M.7z
+hashdeep -c md5,sha1 120M.7z
+```
 
-   binwalk File_carving.docx
+![Figure 22: USB image archive downloaded and hashed](screenshots/fig22_usb_archive_download_hash.png)
 
-   ```
+*Figure 22: USB image archive downloaded and hashed.*
 
-   * **Observation:** Mapped the internal ZIP entries of `File_carving.docx` and identified `word/media/image1.jpeg` at decimal offset `3882` (`0xF2A`) with compressed and uncompressed size `85,046` bytes, bounded by the next ZIP entry at offset `88980` (`0x15B94`). Accounting for the 52-byte ZIP local file header placed the raw JPEG start at byte `3934` (`3882 + 52 = 3934`, matching `88980 - 3934 = 85046` bytes).
+**What this shows:** 120M.7z is 36 MB (36,720,470 bytes). hashdeep records MD5 dfe7b5424e54cd1bf50d5df47aceeb3c and SHA-1 2810745018afaa2da31dc17a8eb590fca66eeef7 before the archive is extracted.
 
-   * **Challenge & Lesson Learned:** Initial commands omitting the underscore (`binwalk File carving.docx`) returned `No such file or directory`; verifying exact filenames with `ls` resolved the issue immediately.
 
-2. **Manual Carving with `dd` vs. Automated Extraction with `binwalk -e`:**
+### Step 4b: Extract the archive
 
-   ```bash
+**What this step means:** The archive contains the raw disk image and a text file of reference checksums. Extracting them makes the image ready for analysis.
 
-   dd if=File_carving.docx skip=3934 of=cat_again.jpg count=85046 bs=1
+```bash
+7z l 120M.7z
+7z e 120M.7z
+```
 
-   xxd cat_again.jpg | head -2
+![Figure 23: Archive listed and extracted with 7z](screenshots/fig23_extract_7z_archive.png)
 
-   xxd cat_again.jpg | tail -2
+*Figure 23: Archive listed and extracted with 7z.*
 
-   display cat_again.jpg
+**What this shows:** 7z l lists two files: 120M/usb_fat_carving.001 (124,780,544 bytes, compressed to 36,720,256) and 120M/usb_fat_carving.001.txt (1,685 bytes, the reference checksums). 7z e extracts without folder paths, so it asked whether to replace an existing usb_fat_carving.001; answering A replaced it, and 7z reported “Everything is Ok” (2 files).
 
-   binwalk -e File_carving.docx
 
-   ls -lh cat_again.jpg _File_carving.docx.extracted/word/media/image1.jpeg
+### Step 4c: Verify usb_fat_carving.001
 
-   sha256sum cat_again.jpg _File_carving.docx.extracted/word/media/image1.jpeg
+**What this step means:** Comparing the image’s calculated hashes with the reference checksums confirms it is complete and unaltered before any analysis starts.
 
-   md5sum cat_again.jpg _File_carving.docx.extracted/word/media/image1.jpeg
+```bash
+hashdeep -c md5,sha1 usb_fat_carving.001
+grep "checksum" usb_fat_carving.001.txt
+fdisk -l usb_fat_carving.001
+```
 
-   ```
+![Figure 24: Disk image verified against the reference checksums](screenshots/fig24_verify_disk_image_hashes.png)
 
-   * **Observation:** Both `cat_again.jpg` and `_File_carving.docx.extracted/word/media/image1.jpeg` measured `85,046` bytes (`84K`), verified with valid `ffd8` header and `ffd9` footer signatures, rendered cleanly in `display`, and matched identically with SHA-256 `eee248644fe8235ea159514fbe1518af8cb269cf1f76ddba1dfb3a6d94092f24` and MD5 `597cef9fa6bab3b73312e8e274364b04` (despite a non-fatal `binwalk -e` warning on unrelated XML entries).
+*Figure 24: Disk image verified against the reference checksums.*
 
+**What this shows:** hashdeep computed MD5 ba4a1d0ba49f4a6667b00a3b3e85e604 and SHA-1 bcc2d49fd49c9521ecb1739f6542c6bf327375ef. Both are marked “verified” against the checksums in the reference file usb_fat_carving.001.txt, so the image is intact. fdisk then lists the partition table.
 
 
-#### Task 3 Screenshots
+### Step 5a: Partition layout and file system entries
 
-* **Fig 17 — Examining `.docx` Structure Using `binwalk`:** `![Fig 17 binwalk docx](Screenshots/fig_17_binwalk_docx.png)` *(ZIP archive entries and offset `3882` / `0xF2A` for `word/media/image1.jpeg`)*
+**What this step means:** The partition table says where the file system begins (sector 128). Forensic tools need this offset to read the file system correctly and list its files.
 
-* **Fig 18 — Embedded Image Data Identification:** `![Fig 18 Embedded Image Data](Screenshots/fig_18_embedded_image.png)` *(Target file and checksum details from `binwalk` scan)*
+```bash
+fdisk -l usb_fat_carving.001
+fls -o 128 usb_fat_carving.001
+```
 
-* **Fig 19 — Starting Byte Offset & Extraction Length (`dd`):** `![Fig 19 Manual dd Carve](Screenshots/fig_19_dd_carve.png)` *(Extracting `85046` bytes starting at `skip=3934` into `cat_again.jpg`)*
+![Figure 25: Partition layout and file listing](screenshots/fig25_partition_layout_fls.png)
 
-* **Fig 20 — Visual Inspection of Carved Image (`cat_again.jpg`):** `![Fig 20 Carved Cat Image](Screenshots/fig_20_display_cat.png)` *(Displaying the carved image in ImageMagick)*
+*Figure 25: Partition layout and file listing.*
 
-* **Fig 21 — Automated Extraction (`binwalk -e`) & Hash Comparison:** `![Fig 21 binwalk -e Comparison](Screenshots/fig_21_binwalk_extract_hash.png)` *(Comparing `cat_again.jpg` and `_File_carving.docx.extracted/word/media/image1.jpeg`)*
+**What this shows:** fdisk shows a dos disklabel (identifier 0xa1159a00), 124,780,544 bytes (119 MiB, 243,712 sectors of 512 bytes) and one bootable partition usb_fat_carving.001p1 from sector 128 to 243,711 (243,584 sectors, 118.9M), type Id e (W95 FAT16 LBA). fls -o 128 reads the file system at that sector offset and lists its entries; deleted entries are marked with an asterisk.
 
 
+### Step 5b: Separate allocated and deleted entries
 
----
+**What this step means:** Allocated entries are normal files. Deleted entries (marked with an asterisk) still have their names in the directory, and they are the candidates for recovery.
 
+```bash
+fls -o 128 usb_fat_carving.001 | grep -v '\*'
+fls -o 128 usb_fat_carving.001 | grep '\*'
+```
 
+![Figure 26: Allocated and deleted entries separated](screenshots/fig26_allocated_vs_deleted_entries.png)
 
-### Task 4 & Task 5: Disk Image Verification & FAT16 File System Examination (Figures 22–26)
+*Figure 26: Allocated and deleted entries separated.*
 
+**What this shows:** grep -v shows the allocated entries: volume label USB, System Volume Information, .dropbox.device, readme.docx and readme.txt, plus Sleuth Kit virtual entries ($MBR, $FAT1, $FAT2, $OrphanFiles). grep shows 29 deleted (*) entries: the directory old_File_Carving_files plus 28 files, including .bmp, .java, .doc, .gif, .html, .jpg (J_ub_law.jpg, J_ub_night.jpg), .pst, .png, .pdf, .pptx, .rtf, .tiff, .wav and .zip files.
 
 
-1. **Archive Extraction & Image Verification (`7z`, `hashdeep`):**
+### Summary of Tasks 4 and 5
 
-   ```bash
+- Disk layout: DOS disklabel 0xa1159a00, 124,780,544 bytes (119 MiB), 243,712 sectors; partition 1 starts at sector 128 and ends at 243,711 (243,584 sectors, 118.9M).
+- File system: W95 FAT16 (LBA), Id e, marked bootable.
+- Allocated entries: USB (volume label), System Volume Information, .dropbox.device, readme.docx, readme.txt and the virtual entries $MBR, $FAT1, $FAT2 and $OrphanFiles.
+- Deleted entries: 29 in total (28 files and the directory old_File_Carving_files), with their original names still readable in the directory entries.
 
-   wget -q https://raw.githubusercontent.com/frankwxu/digital-forensics-lab/main/Basic_Computer_Skills_for_Forensics/file_carving/usb_image/120M.7z
 
-   hashdeep -c md5,sha1 120M.7z
+### Metadata-based recovery versus signature-based carving
 
-   7z l 120M.7z
+|  | Metadata-based recovery | Signature-based carving |
+|---|---|---|
+| How it works | Uses file system structures (directory entries, FAT chains, inodes) found with tools such as fls and istat | Ignores the file system and scans raw bytes for header (magic number) and footer markers or format rules, using tools such as dd and scalpel |
+| Strengths | Keeps original file names, sizes, timestamps and folder paths when the metadata is intact | Works when directory entries or the file system are corrupted, wiped or unallocated |
+| Weaknesses | Fails or becomes unreliable if the metadata is damaged, wiped or reused | Loses original names and timestamps and struggles with fragmented files |
 
-   7z e 120M.7z
 
-   hashdeep -c md5,sha1 usb_fat_carving.001
+## 5. Task 6: Automated Carving with Scalpel
 
-   grep "checksum" usb_fat_carving.001.txt
 
-   ```
+### Step 6a: Enable the JPEG rules
 
-   * **Observation:** Extracted `usb_fat_carving.001` (`124,780,544` bytes / `119 MiB`) and verified its MD5 (`ba4a1d0ba49f4a6667b00a3b3e85e604`) and SHA-1 (`bcc2d49fd49c9521ecb1739f6542c6bf327375ef`) against `usb_fat_carving.001.txt`.
+**What this step means:** Scalpel only carves the file types switched on in its configuration. Enabling the JPEG rules tells it which header and footer patterns to look for and the largest size to carve.
 
-2. **Partition Layout & Sleuth Kit Inspection (`fdisk`, `fls`):**
+```bash
+grep -n -C 2 "jpg" /etc/scalpel/scalpel.conf
+sudo sed -i '/^#[[:space:]]*jpg[[:space:]]/s/^#[[:space:]]*//' /etc/scalpel/scalpel.conf
+grep -n "jpg" /etc/scalpel/scalpel.conf
+```
 
-   ```bash
+![Figure 27: Scalpel configuration and JPEG rules](screenshots/fig27_scalpel_configuration.png)
 
-   fdisk -l usb_fat_carving.001
+*Figure 27: Scalpel configuration and JPEG rules.*
 
-   fls -o 128 usb_fat_carving.001
+**What this shows:** Lines 87 and 88 of /etc/scalpel/scalpel.conf were commented out. sed removed the leading # from the jpg lines. The active rules are: jpg y 5242880 \xff\xd8\xff???Exif footer \xff\xd9 REVERSE, and the same with JFIF. y means case-sensitive, 5,242,880 bytes (5 MiB) is the maximum size, ??? is a three-byte wildcard, and REVERSE tells Scalpel to search for the footer backwards from the maximum size.
 
-   fls -o 128 usb_fat_carving.001 | grep -v '\*'
 
-   fls -o 128 usb_fat_carving.001 | grep '\*'
+### Step 6b: Carve usb_fat_carving.001
 
-   ```
+**What this step means:** Scalpel scans the whole raw image for those patterns and writes every match to an output folder. It works without the file system, so it can recover files whose directory entries are gone.
 
-   * **Partition Structure:** DOS disklabel (`0xa1159a00`), `243,712` total sectors (`512` bytes/sector). Partition `usb_fat_carving.001p1` starts at sector **`128`** and ends at `243,711` (`243,584` sectors / `118.9M`) with file system type **`W95 FAT16 (LBA)`** (`Id: e`, bootable `*`).
+```bash
+scalpel -c /etc/scalpel/scalpel.conf -o scalpel_usb usb_fat_carving.001
+ls -la scalpel_usb
+```
 
-   * **Allocated Entries:** Volume label `USB`, `System Volume Information`, `.dropbox.device`, `readme.docx`, `readme.txt`, and Sleuth Kit virtual entries (`$MBR`, `$FAT1`, `$FAT2`, `$OrphanFiles`).
+![Figure 28: Scalpel run](screenshots/fig28_scalpel_run.png)
 
-   * **Deleted Entries (`*`):** 27 deleted entries including directory `old_File_Carving_files` (`d/d * 13`) and deleted `.bmp`, `.java`, `.doc`, `.gif`, `.html`, `.jpg` (`J_ub_law.jpg`, `J_ub_night.jpg`), `.pst`, `.png`, `.pdf`, `.pptx`, `.rtf`, `.tiff`, `.wav`, and `.zip` files.
+*Figure 28: Scalpel run.*
 
-3. **Metadata-Based Recovery vs. Signature-Based Data Carving:**
+**What this shows:** Scalpel 1.60 made two passes over the 119 MB image. The Exif rule found 8 files and the JFIF rule found 9 files. The run finished in 1 second with 17 files carved. The output folder holds audit.txt, jpg-0-0 and jpg-1-0.
 
-   * **Metadata-based recovery (`fls`, `debugfs`, `icat`):** Relies on file system directory entries, FAT chains, or inodes to locate clusters while preserving original filenames, directory paths, and file system timestamps when intact, but fails if metadata structures are damaged, wiped, or reused.
 
-   * **Signature-based data carving (`dd`, `scalpel`):** Ignores file system metadata and scans raw data units for magic header and footer signatures, enabling recovery from unallocated or corrupted media, but cannot directly recover original filenames or directory hierarchy and can struggle with fragmented files.
+### Step 6c and 6d: Count the carved files and read the audit log
 
+**What this step means:** Counting the output and reading audit.txt records what was carved, from which offsets and at what size, so the result can be checked and repeated.
 
+```bash
+find scalpel_usb -type f
+find scalpel_usb -type f ! -name "audit.txt" | wc -l
+cat scalpel_usb/audit.txt
+```
 
-#### Task 4 & Task 5 Screenshots
+![Figure 29: Carved output directory and file count](screenshots/fig29_carved_file_count.png)
 
-* **Fig 22 — Image Acquisition & Hashing (`120M.7z`):** `![Fig 22 Acquire and Hash 120M.7z](Screenshots/fig_22_120m_hash.png)` *(File size and `hashdeep -c md5,sha1 120M.7z`)*
+*Figure 29: Carved output directory and file count.*
 
-* **Fig 23 — Archive Listing & Extraction (`7z`):** `![Fig 23 7z List and Extract](Screenshots/fig_23_7z_extract.png)` *(`7z l` and `7z e 120M.7z` extracting `usb_fat_carving.001`)*
+**What this shows:** find lists audit.txt plus 17 carved JPEGs (00000000.jpg to 00000016.jpg) in jpg-0-0 and jpg-1-0, and the filtered count is 17.
 
-* **Fig 24 — Verifying `usb_fat_carving.001` & Partition Table:** `![Fig 24 Verify Image and fdisk](Screenshots/fig_24_verify_fdisk.png)` *(`hashdeep` verification and `fdisk -l` showing partition start sector `128`, `W95 FAT16 (LBA)`)*
+![Figure 30: Scalpel audit log](screenshots/fig30_scalpel_audit_log.png)
 
-* **Fig 25 — Partition Layout & File System Entries (`fls`):** `![Fig 25 fls Entries](Screenshots/fig_25_fls_all.png)` *(`fls -o 128 usb_fat_carving.001` output)*
+*Figure 30: Scalpel audit log.*
 
-* **Fig 26 — Allocated vs. Deleted (`*`) Entries:** `![Fig 26 Allocated vs Deleted](Screenshots/fig_26_fls_allocated_deleted.png)` *(Filtering active vs. deleted entries with `grep`)*
+**What this shows:** audit.txt records the start time (Wed 9 Dec 2026, 20:23:36), the exact command line, the configuration file and, for every carved file, its start offset, Chop status and length. Chop = NO for every entry means Scalpel found a footer within the maximum size, not that the file is complete.
 
 
+### Step 6e: Inspect the recovered JPEGs
 
----
+**What this step means:** Opening the carved files shows whether the results are usable evidence. A file that opens is a good sign, but it must also be checked for correct size and boundaries.
 
+```bash
+display scalpel_usb/jpg-0-0/00000000.jpg
+file scalpel_usb/jpg-1-0/00000016.jpg
+```
 
+![Figure 31: Recovered JPEG displayed](screenshots/fig31_recovered_jpeg_display.png)
 
-### Task 6: Automated Signature Carving Using Scalpel (Figures 26–31)
+*Figure 31: Recovered JPEG displayed.*
 
+**What this shows:** 00000000.jpg opens in ImageMagick and shows the University of Baltimore banner, so a carved image is viewable. file identifies 00000016.jpg as a valid progressive JFIF 1.02 image (750×1334, 3 components).
 
 
-1. **Configuration & Execution (`scalpel.conf`, `scalpel`):**
+### Carved files from audit.txt
 
-   ```bash
+| File | Start offset | Length (bytes) | End offset (start + length) |
+|---|---|---|---|
+| 00000000.jpg | 3,897,344 | 3,048,148 | 6,945,492 |
+| 00000001.jpg | 5,285,888 | 1,659,604 | 6,945,492 |
+| 00000002.jpg | 6,938,624 | 6,868 | 6,945,492 |
+| 00000003.jpg | 12,881,920 | 4,256,310 | 17,138,230 |
+| 00000004.jpg | 15,427,584 | 4,223,822 | 19,651,406 |
+| 00000005.jpg | 17,121,280 | 4,248,530 | 21,369,810 |
+| 00000006.jpg | 19,638,272 | 5,229,050 | 24,867,322 |
+| 00000007.jpg | 21,358,592 | 5,183,267 | 26,541,859 |
+| 00000008.jpg | 335,872 | 4,965,752 | 5,301,624 |
+| 00000009.jpg | 425,822 | 4,875,802 | 5,301,624 |
+| 00000010.jpg | 3,796,992 | 3,148,500 | 6,945,492 |
+| 00000011.jpg | 35,350,242 | 4,210,508 | 39,560,750 |
+| 00000012.jpg | 35,590,996 | 3,969,754 | 39,560,750 |
+| 00000013.jpg | 36,352,448 | 3,208,302 | 39,560,750 |
+| 00000014.jpg | 36,393,610 | 3,167,140 | 39,560,750 |
+| 00000015.jpg | 36,571,136 | 2,989,614 | 39,560,750 |
+| 00000016.jpg | 36,671,488 | 2,889,262 | 39,560,750 |
 
-   grep -n -C 2 "jpg" /etc/scalpel/scalpel.conf
+The first eight files (00000000 to 00000007) came from the Exif rule (folder jpg-0-0) and the next nine (00000008 to 00000016) from the JFIF rule (folder jpg-1-0). The End offset column was calculated from the audit log.
 
-   sudo sed -i '/^[[:space:]]*#[[:space:]]*jpg[[:space:]]/s/^[[:space:]]*#[[:space:]]*//' /etc/scalpel/scalpel.conf
 
-   scalpel -c /etc/scalpel/scalpel.conf -o scalpel_usb usb_fat_carving.001
+### Observations on the carved results
 
-   find scalpel_usb -type f
+- Many carved files share the same end offset: 00000000, 00000001, 00000002 and 00000010 all end at byte 6,945,492; 00000008 and 00000009 end at 5,301,624; and 00000011 to 00000016 all end at 39,560,750. Eight distinct end points produced 17 files, so several carved files are nested inside larger ones.
+- This fits the REVERSE option in the rules: Scalpel searches backwards from the 5 MiB limit, so each header is paired with the last ffd9 in that window. That can make a carved file longer than the real image and include other data or images. Thumbnails and internal markers inside a JPEG can add further matches.
+- 00000002.jpg is only 6,868 bytes even though its header reports very large dimensions (16550×9313), so it is a fragment or a false positive.
+- A file that displays correctly is not proof of an exact boundary: an image viewer stops at the first ffd9, so extra trailing bytes would not be noticed. Chop = NO, a correct display and a matching size must be checked together.
 
-   find scalpel_usb -type f ! -name "audit.txt" | wc -l
 
-   cat scalpel_usb/audit.txt
+## 6. Limitations
 
-   file scalpel_usb/jpg*/*.jpg
+- Overwritten data is permanently lost: once new data replaces the clusters of a deleted file, neither metadata recovery nor carving can bring it back.
+- Signature carving assumes a file is stored in one contiguous run. A fragmented file may be cut at an unrelated footer, miss its later fragments or be merged with unrelated data.
+- Carving does not recover original file names, MACB timestamps or folder paths; the sequential names (00000000.jpg to 00000016.jpg) replace names such as J_ub_law.jpg. Exif metadata inside an intact image may still survive.
+- Scalpel’s REVERSE footer search and the 5 MiB maximum can produce over-long or overlapping files, so each carved file needs its own validation.
+- Timestamps in this lab are in EAT (UTC+3); earlier labs used WAT (UTC+1).
 
-   display scalpel_usb/jpg-0-0/00000000.jpg
 
-   ```
+## 7. Findings and Conclusion
 
-   * **Observation:** Uncommented lines 87–88 in `/etc/scalpel/scalpel.conf` (`\xff\xd8\xff???Exif` and `\xff\xd8\xff???JFIF`, footer `\xff\xd9`, max size `5,242,880` bytes). Scalpel completed in 1 second and carved **17** JPEG files (`Chop = NO` across all entries in `scalpel_usb/audit.txt`), sorted into `jpg-0-0/` (8 Exif JPEGs) and `jpg-1-0/` (9 JFIF JPEGs).
+A JPEG was examined at byte level (header ffd8ffe1, footer ffd9, Exif metadata), converted to hexadecimal and rebuilt bit-for-bit, and an embedded image was carved from a .docx with dd and confirmed against binwalk -e. A FAT16 USB image was verified against its reference checksums, and file system analysis with fls showed the active entries and 29 deleted entries with their original names. Scalpel then carved 17 JPEG files from the raw image without using any file system metadata.
 
+Combining file system analysis (fdisk, fls) with manual carving (xxd, binwalk, dd) and automated carving (scalpel) gives a complete recovery workflow. Automated indicators such as Chop = NO must always be corroborated with file size checks, header and footer inspection, end-offset analysis and visual verification before any evidentiary conclusion is drawn.
 
 
-| Carved File | Subdirectory | Start Offset (Bytes) | Length (Bytes) | `Chop` | Format & Inspection Notes (`file` / `display`) |
+## Repository structure
 
-| :--- | :--- | :--- | :--- | :--- | :--- |
+```text
+CIP-B102-Lab05_Beatrice_Nduta/
+├── README.md                                  # this report
+├── B102-Lab05_Beatrice_Nduta_Submission.pdf   # submitted PDF (2-page report + full lab document)
+└── screenshots/                               # Figures 1 to 31
+    ├── fig01_workspace_setup.png
+    ├── fig02_acquire_jpeg.png
+    └── ...
+```
 
-| `00000000.jpg` | `jpg-0-0/` | `3897344` | `3048148` | `NO` | Exif JPEG (Photoshop 21.1, `1920×1080`; verified **complete** in `display`) |
-
-| `00000001.jpg` | `jpg-0-0/` | `5285888` | `1659604` | `NO` | Exif JPEG (Photoshop 21.1, `1920×1080`) |
-
-| `00000002.jpg` | `jpg-0-0/` | `6938624` | `6868` | `NO` | Exif JPEG (header reports `16550×9313`, short `6,868`-byte length) |
-
-| `00000003.jpg` | `jpg-0-0/` | `12881920` | `4256310` | `NO` | Exif JPEG (Photoshop 21.1, `1920×1080`) |
-
-| `00000004.jpg` | `jpg-0-0/` | `15427584` | `4223822` | `NO` | Exif JPEG (Nikon D4, `1920×1080` / TIFF `4928×3280`) |
-
-| `00000005.jpg` | `jpg-0-0/` | `17121280` | `4248530` | `NO` | Exif JPEG (Photoshop 21.1, `1920×1080`) |
-
-| `00000006.jpg` | `jpg-0-0/` | `19638272` | `5229050` | `NO` | Exif JPEG (Photoshop 21.1, `1920×1080`) |
-
-| `00000007.jpg` | `jpg-0-0/` | `21358592` | `5183267` | `NO` | Exif JPEG (`1920×1080`) |
-
-| `00000008.jpg` | `jpg-1-0/` | `335872` | `4965752` | `NO` | JFIF 1.01 JPEG (`360×540`) |
-
-| `00000009.jpg` | `jpg-1-0/` | `425822` | `4875802` | `NO` | JFIF 1.01 JPEG (`360×540`) |
-
-| `00000010.jpg` | `jpg-1-0/` | `3796992` | `3148500` | `NO` | JFIF 1.01 progressive JPEG (`618×927`) |
-
-| `00000011.jpg` | `jpg-1-0/` | `35350242` | `4210508` | `NO` | JFIF 1.01 JPEG (Snipaste, `1667×762`) |
-
-| `00000012.jpg` | `jpg-1-0/` | `35590996` | `3969754` | `NO` | JFIF 1.01 JPEG (Snipaste, `604×158`) |
-
-| `00000013.jpg` | `jpg-1-0/` | `36352448` | `3208302` | `NO` | JFIF 1.01 JPEG (`256×144`) |
-
-| `00000014.jpg` | `jpg-1-0/` | `36393610` | `3167140` | `NO` | JFIF 1.01 JPEG (`256×144`) |
-
-| `00000015.jpg` | `jpg-1-0/` | `36571136` | `2989614` | `NO` | JFIF 1.02 progressive JPEG (`750×1334`) |
-
-| `00000016.jpg` | `jpg-1-0/` | `36671488` | `2889262` | `NO` | JFIF 1.02 progressive JPEG (`750×1334`, 3 components) |
-
-
-
-#### Task 6 Screenshots
-
-* **Fig 26 — Scalpel Configuration & JPEG Rules:** `![Fig 26 Scalpel Config](Screenshots/fig_26_scalpel_conf.png)` *(Uncommenting JPEG rules in `/etc/scalpel/scalpel.conf`)*
-
-* **Fig 28 — Output Directory & Carving `usb_fat_carving.001`:** `![Fig 28 Scalpel Run](Screenshots/fig_28_scalpel_run.png)` *(Scalpel execution carving 17 files in 1 second)*
-
-* **Fig 29 — Carved File Count & Directory Listing:** `![Fig 29 Carved File Count](Screenshots/fig_29_scalpel_find_count.png)` *(`find scalpel_usb` confirming 17 carved files)*
-
-* **Fig 30 — Reading `scalpel_usb/audit.txt`:** `![Fig 30 Scalpel Audit Log](Screenshots/fig_30_scalpel_audit.png)` *(Offsets, lengths, and `Chop = NO` entries)*
-
-* **Fig 31 — Inspecting Recovered JPEGs (`00000000.jpg`):** `![Fig 31 Inspect Carved JPEG](Screenshots/fig_31_display_00000000.png)` *(Visual check of carved `00000000.jpg` in ImageMagick)*
-
-
-
----
-
-
-
-## Task 7: Forensic Analysis, Limitations & Conclusions
-
-
-
-### 1. Recovered Files & Forensic Observations
-
-* **Complete Visual Reconstruction:** Opening `scalpel_usb/jpg-0-0/00000000.jpg` in `display` confirmed a complete, uncorrupted graphic banner reading *"UNIVERSITY OF BALTIMORE 1925"* alongside sculpture artwork.
-
-* **Anomalous Sizes & Overlapping Byte Ranges:** Although `audit.txt` reported `Chop = NO` for all 17 files, `00000002.jpg` measured only `6,868` bytes despite a `16550×9313` header dimension, and several byte ranges overlapped (for example, `00000008.jpg` at offset `335872` with length `4965752` spans across `00000009.jpg` at offset `425822` with length `4875802`). This occurs when embedded thumbnails or internal JPEG markers trigger secondary matches inside a larger file's byte range.
-
-
-
-### 2. Limitations of Recovering Deleted, Fragmented, or Overwritten Files
-
-* **Overwritten Data:** Once new files write over unallocated clusters or sectors, the original data bytes are permanently destroyed and cannot be recovered by either metadata tools or carvers.
-
-* **Fragmented Files:** Sequential signature carving assumes contiguous cluster allocation between header and footer markers. If a file is fragmented across non-contiguous sectors, a carver may stop prematurely at an unrelated footer, omit trailing fragments, or merge unrelated data into the carved artifact.
-
-* **Damaged Headers/Footers or Compressed Containers:** If header bytes are corrupted, compressed inside unextracted streams, or lack explicit end markers, signature carving can fail or miscalculate file boundaries.
-
-
-
-### 3. Limitations Associated with Original File Names & File System Metadata
-
-* **Loss of Original Filenames & Paths:** Pure signature carving assigns sequential synthetic filenames (`00000000.jpg`–`00000016.jpg` inside `jpg-0-0` and `jpg-1-0`) rather than original names such as `J_ub_law.jpg` or `J_ub_night.jpg`, and loses folder hierarchy context.
-
-* **Missing File System Metadata:** File system MACB timestamps (creation, modification, access, and entry-modified records) and allocation states are not preserved in carved output files, although internal format metadata (such as Exif tags) may still survive within intact files.
-
-
-
-### 4. Overall Findings & Conclusions
-
-Combining file system metadata examination (`fdisk` and `fls`) with manual byte-level extraction (`xxd`, `binwalk`, `dd`) and automated signature carving (`scalpel`) provides a rigorous, defense-in-depth forensic recovery workflow. File system inspection identified the exact FAT16 partition offset (sector `128`) and preserved original filenames for surviving deleted directory entries, while manual and automated carving reconstructed bit-exact and visually complete image evidence (`reconstructed.jpg`, `cat_again.jpg`, and `00000000.jpg`) verified via cryptographic hashing. Ultimately, automated audit log indicators such as `Chop = NO` must always be corroborated with file size analysis, header inspection, and visual verification (`file` and `display`) before drawing evidentiary conclusions.
-
-
-
-#### Reference Screenshots for Task 7 Verification
-
-* **Task 7 Visual & Structural Evidence:** `![Fig 31 Inspect Carved JPEG](Screenshots/fig_31_display_00000000.png)` and `![Fig 30 Scalpel Audit Log](Screenshots/fig_30_scalpel_audit.png)` *(Supporting visual completeness of `00000000.jpg`, size/offset anomalies such as `00000002.jpg`, and `Chop = NO` audit records)*
+> `usb_fat_carving.001` (about 119 MiB) and the other evidence files are not included. Download them from the course repository and verify the hashes in the integrity table.
