@@ -62,15 +62,15 @@ cp _tower_original_image_for_lab.bmp ../working/carrier.bmp
 cd ../working && chmod u+w carrier.bmp
 ```
 
-![Figure 1: Working directory created and carrier image downloaded](screenshots/fig01_workdir_and_download.png)
+<img width="1349" height="359" alt="Fig 1 working dir and image download" src="https://github.com/user-attachments/assets/523d251f-a7f3-46dc-bb3e-e6bdcdf8487f" />
 
 *Figure 1: Case folder created and course-supplied carrier image downloaded.*
 
-![Figure 2: Carrier image size, type and cryptographic hashes](screenshots/fig02_carrier_details_and_hashes.png)
+<img width="870" height="387" alt="Fig 2 image details" src="https://github.com/user-attachments/assets/25d30b4d-e0d9-4fb6-b40c-ef533b77668f" />
 
 *Figure 2: Carrier image details recorded — file name, size, BMP type, SHA-256 and MD5 hashes, and full `stat` metadata.*
 
-![Figure 3: Original locked read-only, working copy created](screenshots/fig03_preserve_readonly_and_workingcopy.png)
+<img width="748" height="386" alt="Fig 3 image permissions" src="https://github.com/user-attachments/assets/4eddc6a7-3acf-448a-a348-dc6d40bfc99a" />
 
 *Figure 3: Original evidence set to read-only (`chmod a-w`); working copy created and write access deliberately restored on the copy only (`chmod u+w`).*
 
@@ -92,11 +92,11 @@ cp carrier.bmp stego_image.bmp
 steghide embed -cf stego_image.bmp -ef ../evidence/secret.txt -p 'CIPB102Lab06!'
 ```
 
-![Figure 4: Secret text file created and hashed](screenshots/fig04_secret_textfile_and_hash.png)
+<img width="912" height="364" alt="Fig 4 text file and hashing" src="https://github.com/user-attachments/assets/bfcb5a59-225e-4717-b2b3-625ea29a1577" />
 
 *Figure 4: Confidential text file created with identifying details; original SHA-256 hash recorded (`5bfff5b3...af815854`).*
 
-![Figure 5: Steghide embedding](screenshots/fig05_steghide_embed.png)
+<img width="772" height="365" alt="Fig 5 Steghide for file embeding" src="https://github.com/user-attachments/assets/75c1c543-43dc-4189-9c80-c93130c4e3a6" />
 
 *Figure 5: Steghide embedding command and result. (The shell quoting issue visible here is explained in [Section 10](#10-procedural-issue-and-correction).)*
 
@@ -116,7 +116,7 @@ cmp carrier.bmp stego_image.bmp
 display carrier.bmp & ; display stego_image.bmp &
 ```
 
-![Figure 6: File size, type and header comparison](screenshots/fig06_filesize_type_header_compare.png)
+<img width="1049" height="359" alt="Fig 6 File comparison" src="https://github.com/user-attachments/assets/56e8ccfd-0868-43f3-ba14-552eb1de8094" />
 
 *Figure 6: File sizes, `file` output and BMP header bytes (`xxd`) are identical between carrier and stego image.*
 
