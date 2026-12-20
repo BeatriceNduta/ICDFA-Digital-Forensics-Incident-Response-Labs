@@ -147,11 +147,11 @@ A byte-level comparison (`diff`) between the original `secret.txt` and the recov
 
 *Figure 6: File size, file type (`file` command) and BMP header comparison (`xxd`) between `carrier.bmp` and `stego_image.bmp` — file sizes and header bytes are identical.*
 
-![Figure 7: Full exiftool metadata comparison](screenshots/fig07_exiftool_metadata_compare.png)
+<img width="746" height="828" alt="Fig 8 metadata" src="https://github.com/user-attachments/assets/257a7eb6-1ce8-4d34-b85e-35d15c855a03" />
 
 *Figure 7: Full `exiftool` metadata comparison — every structural field (dimensions, bit depth, compression, resolution, colour settings) is identical between the two files; only file-system Modified and Change timestamps differ.*
 
-<img width="746" height="828" alt="Fig 8 metadata" src="https://github.com/user-attachments/assets/de42b13d-745b-4b7e-8ee4-b5881efcc119" />
+<img width="986" height="273" alt="Fig 9 hashes differ" src="https://github.com/user-attachments/assets/7e32e9b5-2ef9-4dee-8b23-386b9aabacc1" />
 
 *Figure 8: SHA-256 hash comparison (completely different) and byte-level difference analysis — `cmp -l` reports 1,374 of 9,277,494 bytes differ (approximately 0.015%); `cmp` reports the first differing byte at offset 29,141, well past the 54-byte BMP header.*
 
@@ -170,16 +170,14 @@ No anomalies were observable through file size, metadata, structural header insp
 
 A separate, self-generated steganographic test image (`stegseek_test.bmp`), distinct from the Task 2/4 evidence, was created specifically for this task to demonstrate authorised dictionary-based passphrase recovery without risk to the primary evidence chain. A deliberately simple, dictionary-based passphrase (`sunflower92`) was embedded, and a five-entry laboratory wordlist containing the real passphrase among four decoys was prepared.
 
-<img width="986" height="273" alt="Fig 9 hashes differ" src="https://github.com/user-attachments/assets/f5565b36-c8e6-46db-97de-94698b407373" />
-
+<img width="989" height="275" alt="Fig 10 integrity verification" src="https://github.com/user-attachments/assets/2bbdf1ef-8839-45ff-87ae-e764be822910" />
 *Figure 9: Separate test image created; test payload embedded with a known, dictionary-based passphrase (`sunflower92`); original payload hash recorded.*
 
-<img width="989" height="275" alt="Fig 10 integrity verification" src="https://github.com/user-attachments/assets/9cd222a3-5237-4cfb-b040-d97d4bbd1a85" />
+<img width="983" height="252" alt="Fig 11 Test image" src="https://github.com/user-attachments/assets/e3569a19-b43b-41c1-8b3c-b9897677c3cb" />
 
 *Figure 10: Laboratory wordlist (`lab_wordlist.txt`) containing the deliberately selected passphrase alongside decoy entries.*
 
-<img width="983" height="252" alt="Fig 11 Test image" src="https://github.com/user-attachments/assets/ad8d2c7c-aae5-4e79-950c-2cb596f201ee" />
-
+<img width="650" height="305" alt="Fig 12 wordlist" src="https://github.com/user-attachments/assets/be27c32a-3eb0-440b-af18-71f6b2c69f5d" />
 *Figure 11: StegSeek 0.6 dictionary attack against the self-generated test image, re-run with the output file removed to obtain a clean timing measurement: passphrase correctly identified in 0.15 seconds real time (0.09 seconds CPU/user time).*
 
 | Metric | Result |
@@ -204,19 +202,19 @@ Had the passphrase been absent from the wordlist, or had it been a longer, highe
 
 An independently supplied evidence image was obtained from the course materials for blind investigation, separate from the carrier image used in Tasks 1–5. Its cryptographic hash was established immediately upon download, before any further examination, per forensic best practice:
 
-<img width="650" height="305" alt="Fig 12 wordlist" src="https://github.com/user-attachments/assets/6c36fb1d-ede2-4326-85fd-94f92077c3b5" />
+<img width="966" height="373" alt="Fig 13 stegseek " src="https://github.com/user-attachments/assets/ad3016ba-164d-4840-87a8-458302e01941" />
 
 *Figure 12: Independently supplied evidence image downloaded (9,277,494 bytes, BMP, 1365×2265×24) and its first 200 bytes examined to confirm a valid binary file rather than an HTML download-warning page.*
 
-<img width="966" height="373" alt="Fig 13 stegseek " src="https://github.com/user-attachments/assets/3ebe6966-c198-45cc-9b62-2b3874d5b3ff" />
+![Uploading Fig 14 image examination.png…]()
 
 *Figure 13: Cryptographic hash of the supplied evidence image recorded (SHA-256 `6508bebb94bd8ec0833b9f85580cda4261d89632ddc89e7f9f7093b5e653c4db`, MD5 `7f77e02253d5ae6426c4d0c932325ae3`) prior to examination; original preserved read-only.*
 
-<img width="1871" height="631" alt="Fig 14 image examination" src="https://github.com/user-attachments/assets/5b31f92d-5326-488b-8d55-ad15047aa491" />
+<img width="881" height="375" alt="Fig 15 cryptographic hash" src="https://github.com/user-attachments/assets/bb7dd835-a470-4298-a007-8721f0ad97bb" />
 
 *Figure 14: Comparative hash analysis — the supplied evidence image's SHA-256 hash is found to be identical to the known-clean carrier image used throughout Tasks 1–5.*
 
-<img width="881" height="375" alt="Fig 15 cryptographic hash" src="https://github.com/user-attachments/assets/7bbd77e2-9411-4f0f-8c7f-f9c5e8d70bed" />
+![Uploading Fig 16 hshing.png…]()
 
 *Figure 15: Authorised passphrase recovery attempted against the supplied evidence image using StegSeek, first against the laboratory wordlist, then against the full RockYou wordlist (approximately 14 million entries, 99.81% searched); no valid passphrase was found in either attempt.*
 
@@ -226,7 +224,7 @@ It is noted that a sufficiently high-entropy, non-dictionary passphrase could th
 
 ## 11. Cryptographic Integrity Verification
 
-<img width="1083" height="350" alt="Fig 16 hshing" src="https://github.com/user-attachments/assets/177d8330-0abe-4ddf-a290-b9dddaa48535" />
+![Uploading Fig 17 Cracker password.png…]()
 
 *Figure 16: Task 4 integrity verification — SHA-256 of the recovered file (`5bfff5b397897c35954413e6284de39f0b31072343fe81b394fa12a9af815854`) compared against the pre-embedding original hash of `secret.txt`, confirmed identical.*
 
