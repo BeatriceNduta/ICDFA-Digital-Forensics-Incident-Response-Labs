@@ -120,11 +120,11 @@ display carrier.bmp & ; display stego_image.bmp &
 
 *Figure 6: File sizes, `file` output and BMP header bytes (`xxd`) are identical between carrier and stego image.*
 
-![Figure 7: Full exiftool metadata comparison](screenshots/fig07_exiftool_metadata_compare.png)
+<img width="746" height="828" alt="Fig 8 metadata" src="https://github.com/user-attachments/assets/78fae5ee-8526-40c4-b5c7-9637512ce62d" />
 
 *Figure 7: Every structural metadata field (dimensions, bit depth, compression, resolution, colour settings) is identical; only file-system Modified/Change timestamps differ.*
 
-![Figure 8: SHA-256 mismatch and byte-level diff](screenshots/fig08_hash_and_byte_diff.png)
+<img width="986" height="273" alt="Fig 9 hashes differ" src="https://github.com/user-attachments/assets/df15f752-4cac-45c4-a7ff-a4393ce75bea" />
 
 *Figure 8: SHA-256 hashes are completely different. `cmp -l` shows only 1,374 of 9,277,494 bytes (~0.015%) differ, with the first difference at offset 29,141 — well past the 54-byte BMP header.*
 
@@ -148,7 +148,7 @@ echo "Exit code: $?"
 sha256sum ../recovered/secret_recovered.txt | tee ../reports/secret_recovered_sha256.txt
 ```
 
-![Figure 9: Integrity verification](screenshots/fig09_task4_integrity_verification.png)
+<img width="989" height="275" alt="Fig 10 integrity verification" src="https://github.com/user-attachments/assets/2eb029de-d9a2-45fe-ab32-c30823835af8" />
 
 *Figure 9: SHA-256 of the recovered file matches the pre-embedding original exactly (`5bfff5b3...af815854`); `diff` returned no differences (exit code 0).*
 
@@ -168,15 +168,15 @@ steghide embed -cf stegseek_test.bmp -ef ../evidence/stegseek_test_secret.txt -p
 stegseek stegseek_test.bmp ../working/wordlists/lab_wordlist.txt
 ```
 
-![Figure 10: Test image created and embedded](screenshots/fig10_stegseek_testimage_embed.png)
+<img width="983" height="252" alt="Fig 11 Test image" src="https://github.com/user-attachments/assets/64e78afa-18e3-4566-b618-9b1d1a802f75" />
 
 *Figure 10: Separate test image created; test payload embedded with a known, dictionary-based passphrase (`sunflower92`).*
 
-![Figure 11: Laboratory wordlist](screenshots/fig11_stegseek_wordlist.png)
+<img width="650" height="305" alt="Fig 12 wordlist" src="https://github.com/user-attachments/assets/b5a930db-8640-4b11-9baf-41239e919696" />
 
 *Figure 11: Five-entry wordlist containing the deliberately selected passphrase among decoys.*
 
-![Figure 12: StegSeek recovery result](screenshots/fig12_stegseek_run_result.png)
+<img width="966" height="373" alt="Fig 13 stegseek " src="https://github.com/user-attachments/assets/7e6572d6-ce20-4e41-bf6d-b17585600e1d" />
 
 *Figure 12: StegSeek correctly identifies the passphrase, recovers the original filename, and extracts the payload in 0.15s real time (0.09s CPU) — verified byte-for-byte identical via `diff` and matching SHA-256.*
 
@@ -212,19 +212,19 @@ sudo gunzip -k /usr/share/wordlists/rockyou.txt.gz
 stegseek supplied_evidence_image.bmp /usr/share/wordlists/rockyou.txt
 ```
 
-![Figure 13: Supplied evidence downloaded](screenshots/fig13_supplied_evidence_download.png)
+![Uploading Fig 14 image examination.png…]()
 
 *Figure 13: Independently supplied evidence image downloaded (9,277,494 bytes, BMP, 1365×2265×24) and its first 200 bytes checked to confirm a valid binary file rather than an HTML download-warning page.*
 
-![Figure 14: Supplied evidence hashed](screenshots/fig14_supplied_evidence_hash.png)
+<img width="881" height="375" alt="Fig 15 cryptographic hash" src="https://github.com/user-attachments/assets/1738de07-bd6a-4e2c-b95e-ea93cb953a42" />
 
 *Figure 14: Cryptographic hash of the supplied evidence image recorded before examination; original preserved read-only.*
 
-![Figure 15: Hash comparison against the known-clean carrier](screenshots/fig15_supplied_vs_carrier_hash_match.png)
+![Uploading Fig 16 hshing.png…]()
 
 *Figure 15: The supplied evidence image's SHA-256 hash is found to be identical to the known-clean carrier used throughout Tasks 1–5.*
 
-![Figure 16: StegSeek against RockYou finds nothing](screenshots/fig16_stegseek_rockyou_no_match.png)
+![Uploading Fig 17 Cracker password.png…]()
 
 *Figure 16: Passphrase recovery attempted against the supplied evidence image using StegSeek, first against the lab wordlist, then against the full RockYou wordlist (~14 million entries, 99.81% searched); no valid passphrase found in either attempt.*
 
